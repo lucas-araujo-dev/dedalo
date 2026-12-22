@@ -96,7 +96,11 @@ Para cada ponto priorizado, escolha técnicas do catálogo em `references/attack
 - **Oráculo:** o comportamento correto e de onde ele vem (critério de aceite, RF, regra
   MUST, contrato da API). **Sem oráculo claro, o resultado é INCONCLUSIVE, não SURVIVED.**
   Isso evita falso positivo. Comportamento estranho sem regra que o proíba é pergunta, não
-  falha.
+  falha. Dois oráculos valem mesmo sem documento:
+  - **valor aceito volta igual.** Arredondamento ou truncamento silencioso, sem limite
+    documentado, é `SURVIVED`;
+  - **HTTP padrão.** Normalização de URL, `HEAD` sem corpo e 400/431 nativos do parser são
+    aceitos por padrão, salvo regra contrária no PRD (tabela no catálogo § 10).
 - **Execução:** um teste real no framework do projeto.
 
 ## Passo 3: rodadas (máximo 3)
@@ -110,6 +114,9 @@ Para cada ponto priorizado, escolha técnicas do catálogo em `references/attack
 Pare antes se uma rodada não trouxe nada novo. Três rodadas é o teto porque depois disso o
 retorno cai e o custo de CI e de review sobe.
 
+Antes da R1, **valide o harness** contra um caso sabidamente válido (catálogo § 11). Sem isso, um
+404 por URL errada parece uma defesa que funcionou.
+
 Execução prática:
 - Escreva os ataques como testes no diretório de testes do projeto, com nome identificável
   (um grupo "adversarial" ou um arquivo com `attack` no nome, conforme a convenção da
@@ -117,6 +124,8 @@ Execução prática:
 - Ataques de concorrência e os não determinísticos rodam **3 vezes**. Resultado diferente
   entre execuções é INCONCLUSIVE, a menos que a falha seja reproduzível com controle
   explícito (barreira, sleep injetado, fake clock).
+- Se o projeto persiste em banco compartilhado, ao menos um ataque de concorrência usa
+  **processos reais** (2 a 4), não só tarefas paralelas no mesmo processo (catálogo § 5).
 - Guarde o comando e um trecho curto da saída de cada ataque como evidência.
 
 ## Passo 4: classificar
@@ -126,7 +135,7 @@ Execução prática:
 - **SURVIVED:** o oráculo foi violado: resultado errado, crash não tratado, vazamento de
   dado, invariante quebrada, efeito duplicado. Diga se a falha é **da mudança** (introduzida
   ou tocada pelo diff) ou **pré-existente** (ver abaixo).
-- **INCONCLUSIVE:** sem oráculo, precisa de infraestrutura externa, ou não determinístico
+- **INCONCLUSIVE:** sem oráculo (nem documentado, nem os padrões do passo 2), precisa de infraestrutura externa, ou não determinístico
   após 3 repetições.
 
 ### Da mudança ou pré-existente: rode na base
@@ -222,7 +231,8 @@ head_sha: `3f9c1e7ab04d5528c6e1f0977d2b4a8810ce53f6` · base: `a41d09c`
 ## Pronto quando
 
 - [ ] Existe um mapa de superfície (ou o registro "sem superfície de ataque").
-- [ ] Cada ataque tem hipótese, oráculo com fonte, evidência e veredicto.
+- [ ] O harness foi validado contra um caso válido, e cada ataque tem hipótese, oráculo com
+      fonte, evidência e veredicto.
 - [ ] Nenhum ataque tocou nada além do ambiente local, e os worktrees, processos e containers
       criados foram removidos.
 - [ ] Toda falha de aparência estrutural foi verificada na base, e os SURVIVED estão agrupados
