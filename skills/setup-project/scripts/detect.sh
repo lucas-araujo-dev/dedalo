@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kalibr / setup-project — coletor de sinais (somente leitura).
+# dedalo / setup-project — coletor de sinais (somente leitura).
 # Uso: bash detect.sh [raiz-do-repo]
 # Imprime seções em texto; o agente interpreta. Nunca escreve nada no repo.
 # Chamadas de rede: só leituras via gh/glab já autenticados, com timeout.
@@ -13,7 +13,7 @@ have() { command -v "$1" >/dev/null 2>&1; }
 tmo() { if have timeout; then timeout "$@"; else shift; "$@"; fi; }
 exists() { for f in "$@"; do [ -e "$f" ] && echo "$f"; done; return 0; }
 
-echo "# kalibr detect — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "# dedalo detect — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "root: $ROOT"
 
 section "git"

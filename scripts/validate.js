@@ -46,7 +46,7 @@ for (const name of dirs) {
     if (!s.quoted && /: |\s#/.test(s.value)) err(name, `${key} contém ": " ou " #" sem aspas (quebra parsers YAML estritos)`);
   }
 
-  if (!/^\s*framework:\s*['"]?kalibr/m.test(fm)) err(name, 'metadata.framework: kalibr ausente (usado pelo instalador)');
+  if (!/^\s*framework:\s*['"]?dedalo/m.test(fm)) err(name, 'metadata.framework: dedalo ausente (usado pelo instalador)');
   const v = fm.match(/^\s*version:\s*['"]?([^'"\s]+)/m);
   if (!v) err(name, 'metadata.version ausente');
   else if (v[1] !== PKG.version) err(name, `metadata.version ${v[1]} ≠ package.json ${PKG.version}`);

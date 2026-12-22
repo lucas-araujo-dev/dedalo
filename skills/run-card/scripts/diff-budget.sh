@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kalibr / run-card — mede o diff da branch contra o orçamento.
+# dedalo / run-card — mede o diff da branch contra o orçamento.
 # Uso: diff-budget.sh [--base origin/main] [--budget 300] [--overshoot 10] [--exclude 'glob' ...]
 # Conta linhas adicionadas + removidas desde o merge-base com a base, incluindo mudanças
 # não commitadas e arquivos novos não rastreados. Globs usam o casamento do bash, em que

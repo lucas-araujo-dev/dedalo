@@ -3,7 +3,7 @@ name: plan-cards
 description: 'Quebra um escopo (PRD em docs/product, épico, RFC ou pedido descrito) em cards técnicos executáveis por agentes. Varre tracker, código e trabalho em andamento contra redundância, aplica heurísticas de fatiamento vertical e de tamanho de PR, mostra uma prévia obrigatória e só depois da aprovação cria os cards, cada um com 5 seções e âncoras file:line verificadas. Use quando pedirem para quebrar em tarefas, cards ou issues, montar o backlog técnico, fatiar um épico, planejar a implementação de um PRD, ou logo depois do shape-product.'
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project (ou tracker local).'
 metadata:
-  framework: kalibr
+  framework: dedalo
   version: "0.2.0"
 ---
 
@@ -69,7 +69,7 @@ Leia `references/slicing.md` antes de fatiar. Em resumo:
 
 ## Passo 5: escrever os cards
 
-Use exatamente o formato de `docs/agents/workflow.md` (cabeçalho `[kalibr:card v1]` e as
+Use exatamente o formato de `docs/agents/workflow.md` (cabeçalho `[dedalo:card v1]` e as
 cinco seções numeradas: **1 Contexto, 2 Mudança, 3 Critérios de aceite, 4 Testes,
 5 Limites**), com o texto e os títulos no idioma `docs`.
 

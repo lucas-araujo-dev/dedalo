@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kalibr / watch-pr — ADAPTADOR OPCIONAL da operação host.pr.snapshot para GitHub
+# dedalo / watch-pr — ADAPTADOR OPCIONAL da operação host.pr.snapshot para GitHub
 # (somente leitura). Outros hosts ligam a operação em docs/agents/repo.md; ver
 # setup-project/references/bindings.md.
 # Uso: github-pr-snapshot.sh [<número|url>]   (sem argumento: PR da branch atual)
@@ -50,10 +50,10 @@ query($owner:String!,$repo:String!,$num:Int!){
   | map(select(.isResolved | not))
   | map({threadId:.id, path, line, isOutdated,
          comments:[.comments.nodes[] | {id:.databaseId, nodeId:.id, author:.author.login, createdAt, url,
-                    body, isKalibrReply:(.body | contains("<!-- kalibr:reply-to="))}]})'
+                    body, isDedaloReply:(.body | contains("<!-- dedalo:reply-to="))}]})'
 
 echo
 echo "## comments"
 gh api "repos/$OWNER/$REPO/issues/$NUM/comments" --paginate \
   --jq 'map({id, author:.user.login, createdAt:.created_at, url:.html_url, body,
-             isKalibr:(.body | test("<!-- kalibr:|\\[kalibr:"))})'
+             isDedalo:(.body | test("<!-- dedalo:|\\[dedalo:"))})'

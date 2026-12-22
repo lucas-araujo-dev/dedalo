@@ -1,4 +1,4 @@
-# kaliBR
+# Dédalo
 
 Framework de **Agent Skills** que automatiza o ciclo de desenvolvimento, da ideia ao PR
 mergeado. São 7 skills encadeadas por um contrato versionado no próprio repositório
@@ -72,25 +72,25 @@ repositório **git**.
 ### Com npm (recomendado)
 
 ```bash
-npx @kalibr/cli install                 # .agents/skills/ do projeto atual
-npx @kalibr/cli install --agent all     # também em .claude/skills/ (Claude Code)
-npx @kalibr/cli install -g              # só para você (~/.agents/skills/)
+npx dedalo-cli install                 # .agents/skills/ do projeto atual
+npx dedalo-cli install --agent all     # também em .claude/skills/ (Claude Code)
+npx dedalo-cli install -g              # só para você (~/.agents/skills/)
 ```
 
-Com o pacote instalado (`npm i -D @kalibr/cli` ou `npm i -g @kalibr/cli`), o comando fica
-curto: `kalibr install`, `kalibr update`, `kalibr list`.
+Com o pacote instalado (`npm i -D dedalo-cli` ou `npm i -g dedalo-cli`), o comando fica
+curto: `dedalo install`, `dedalo update`, `dedalo list`.
 
 `.agents/skills/` é o diretório lido por Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode,
 Amp, Goose, Windsurf, Zed e dezenas de outros agentes. O Claude Code lê `.claude/skills/`.
 
 | Comando | O que faz |
 | :--- | :--- |
-| `npx @kalibr/cli install [--agent agents\|claude\|all] [-g] [--dir <p>] [--only a,b] [--link] [--dry-run]` | Instala. Não sobrescreve nada que já exista |
-| `npx @kalibr/cli update` | Atualiza só as skills do kaliBR já instaladas |
-| `npx @kalibr/cli list` | Mostra o que está instalado e se está desatualizado |
-| `npx @kalibr/cli uninstall --yes` | Remove só as skills do kaliBR (sem `--yes`, mostra o plano) |
+| `npx dedalo-cli install [--agent agents\|claude\|all] [-g] [--dir <p>] [--only a,b] [--link] [--dry-run]` | Instala. Não sobrescreve nada que já exista |
+| `npx dedalo-cli update` | Atualiza só as skills do Dédalo já instaladas |
+| `npx dedalo-cli list` | Mostra o que está instalado e se está desatualizado |
+| `npx dedalo-cli uninstall --yes` | Remove só as skills do Dédalo (sem `--yes`, mostra o plano) |
 
-O instalador nunca toca numa skill de mesmo nome que não seja do kaliBR (ele reconhece as
+O instalador nunca toca numa skill de mesmo nome que não seja do Dédalo (ele reconhece as
 suas pelo `metadata.framework`), e nunca mexe em `docs/agents/` nem em `instructions.md`.
 
 ### Como dependência do projeto (atualiza junto com o pacote)
@@ -99,7 +99,7 @@ Pelo ecossistema aberto de Agent Skills ([`skills`](https://www.npmjs.com/packag
 que descobre skills dentro de pacotes npm:
 
 ```bash
-npm i -D @kalibr/cli skills
+npm i -D dedalo-cli skills
 npx skills sync -y          # liga as skills em .agents/skills/ e nos agentes detectados
 ```
 
@@ -109,7 +109,7 @@ Para sincronizar a cada `npm install`, adicione ao `package.json` do projeto:
 ### Sem npm
 
 ```bash
-npx skills add lucas-araujo-dev/kalibr   # direto do GitHub
+npx skills add lucas-araujo-dev/dedalo   # direto do GitHub
 ./install.sh <destino>          # cópia simples com bash
 ```
 
@@ -133,7 +133,7 @@ Peça em linguagem natural; cada agente aciona a skill pela descrição. Agentes
 de barra também aceitam o nome direto.
 
 ```text
-"configura o kaliBR neste repo"                 → setup-project
+"configura o Dédalo neste repo"                 → setup-project
 "extrai as regras do módulo payments"            → write-rules
 "quero permitir cupom de desconto no checkout"   → shape-product
 "quebra o PRD do cupom em cards"                 → plan-cards
@@ -167,7 +167,7 @@ skills/
   run-card/        SKILL.md · scripts/diff-budget.sh
   attack-local/    SKILL.md · references/attack-catalog.md
   watch-pr/        SKILL.md · scripts/github-pr-snapshot.sh (adaptador opcional)
-bin/kalibr.js     CLI do pacote npm (zero dependências, Node ≥ 18)
+bin/dedalo.js     CLI do pacote npm (zero dependências, Node ≥ 18)
 scripts/           validate.js (npm test) · sync-version.js (npm version)
 package.json
 install.sh         alternativa sem Node

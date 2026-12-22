@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// kalibr — instalador das Agent Skills. Zero dependências, Node >= 18, Linux/macOS/Windows.
+// dedalo — instalador das Agent Skills. Zero dependências, Node >= 18, Linux/macOS/Windows.
 'use strict';
 
 const fs = require('fs');
@@ -10,7 +10,7 @@ const PKG_ROOT = path.resolve(__dirname, '..');
 const SKILLS_SRC = path.join(PKG_ROOT, 'skills');
 const PKG = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
 const CMD = `npx ${PKG.name}`; // como rodar sem instalar (pacote com escopo)
-const MARKER = /^\s*framework:\s*['"]?kalibr['"]?\s*$/m;
+const MARKER = /^\s*framework:\s*['"]?dedalo['"]?\s*$/m;
 
 // Diretórios de skills por alvo. "agents" é o padrão aberto lido pela maioria dos agentes
 // (Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Amp, Goose, Windsurf, Zed e outros).
@@ -19,12 +19,12 @@ const TARGETS = {
   claude: { project: '.claude/skills', global: path.join(os.homedir(), '.claude', 'skills') },
 };
 
-const HELP = `kaliBR ${PKG.version}: Agent Skills para o ciclo de desenvolvimento
+const HELP = `Dédalo ${PKG.version}: Agent Skills para o ciclo de desenvolvimento
 
 Uso:
   ${CMD} install [opções]     instala as skills (alias: add)
-  ${CMD} update [opções]      atualiza skills do kaliBR já instaladas
-  ${CMD} uninstall --yes      remove as skills do kaliBR (alias: remove)
+  ${CMD} update [opções]      atualiza skills do Dédalo já instaladas
+  ${CMD} uninstall --yes      remove as skills do Dédalo (alias: remove)
   ${CMD} list [opções]        mostra o que está instalado e a versão
   ${CMD} skills               lista as skills do pacote
 
@@ -35,7 +35,7 @@ Opções:
   -g, --global      instala no diretório do usuário em vez do projeto atual
   --only <a,b>      só estas skills
   --link            symlink para o pacote em vez de cópia (exige pacote instalado, não npx)
-  --force           com install, substitui skills do kaliBR já existentes
+  --force           com install, substitui skills do Dédalo já existentes
   --dry-run         mostra o plano sem alterar nada
   --yes             confirma a remoção (uninstall)
   -h, --help | -v, --version
@@ -79,7 +79,7 @@ function parseArgs(argv) {
 }
 
 function fail(msg) {
-  console.error(`kalibr: ${msg}\nUse "${CMD} --help".`);
+  console.error(`dedalo: ${msg}\nUse "${CMD} --help".`);
   process.exit(1);
 }
 
@@ -117,7 +117,7 @@ function skillVersion(dir) {
   } catch { return null; }
 }
 
-function isKalibr(dir) {
+function isDedalo(dir) {
   try { return MARKER.test(fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8')); } catch { return false; }
 }
 
@@ -163,8 +163,8 @@ function install(o, { update = false } = {}) {
       const src = path.join(SKILLS_SRC, name);
       const present = exists(dst);
       let action;
-      if (present && !isKalibr(dst)) {
-        console.log(`  ! ${name}: já existe uma skill com este nome que não é do kaliBR; não toco nela`);
+      if (present && !isDedalo(dst)) {
+        console.log(`  ! ${name}: já existe uma skill com este nome que não é do Dédalo; não toco nela`);
         continue;
       } else if (present && !(update || o.force)) {
         console.log(`  = ${name} (${skillVersion(dst)}) já instalada; use "update" ou --force`);
@@ -188,7 +188,7 @@ function install(o, { update = false } = {}) {
     const rel = dirs.map((d) => path.relative(process.cwd(), d) || '.').join(', ');
     console.log(`
 Próximos passos:
-  1. No seu agente, peça: "configura o kaliBR neste repo" (skill setup-project).
+  1. No seu agente, peça: "configura o Dédalo neste repo" (skill setup-project).
   2. ${o.global ? 'Instalação global: cada pessoa do time instala a sua.' : `Versione ${rel} e use como skills_dir no setup.`}`);
   }
 }
@@ -200,10 +200,10 @@ function uninstall(o) {
   for (const base of dirs) {
     for (const name of skills) {
       const dst = path.join(base, name);
-      if (exists(dst) && isKalibr(dst)) plan.push(dst);
+      if (exists(dst) && isDedalo(dst)) plan.push(dst);
     }
   }
-  if (!plan.length) return console.log('Nenhuma skill do kaliBR encontrada nos destinos.');
+  if (!plan.length) return console.log('Nenhuma skill do Dédalo encontrada nos destinos.');
   console.log(`Remover ${plan.length} skill(s):\n${plan.map((p) => `  - ${p}`).join('\n')}`);
   if (o.dryRun) return console.log('[dry-run] nada removido.');
   if (!o.yes) return console.log('\nConfirme com --yes. (Edições locais nessas pastas serão perdidas.)');
@@ -218,7 +218,7 @@ function list(o) {
     for (const name of skills) {
       const dst = path.join(base, name);
       if (!exists(dst)) console.log(`  · ${name}: não instalada`);
-      else if (!isKalibr(dst)) console.log(`  ! ${name}: outra skill com o mesmo nome`);
+      else if (!isDedalo(dst)) console.log(`  ! ${name}: outra skill com o mesmo nome`);
       else {
         const v = skillVersion(dst);
         const link = fs.lstatSync(dst).isSymbolicLink() ? ' (link)' : '';

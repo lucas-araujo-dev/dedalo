@@ -3,7 +3,7 @@ name: shape-product
 description: 'Transforma uma ideia bruta num documento de produto (PRD / one-pager) em docs/product/. Faz uma entrevista proporcional à ambiguidade, nunca inventa respostas (o que não se sabe vai para "Open questions") e registra problema, público, escopo, non-goals, requisitos testáveis, métricas de sucesso e critérios de aceite; cria o item no tracker se configurado. Use quando alguém descreve uma ideia ou feature ("quero fazer X", "tive uma ideia", "precisamos de Y para o cliente Z"), pede PRD, one-pager, discovery ou especificação de produto, ou antes de planejar cards de algo que ainda não está especificado.'
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos. O tracker é opcional (via docs/agents/tracker.md).'
 metadata:
-  framework: kalibr
+  framework: dedalo
   version: "0.2.0"
 ---
 

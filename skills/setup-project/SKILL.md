@@ -1,9 +1,9 @@
 ---
 name: setup-project
-description: 'Configura uma única vez um repositório para os agentes do kaliBR, em qualquer stack e com qualquer agente. Detecta tracker, host do repo, reviewers e bots, notificador, comandos de validação, labels, stack de observabilidade e idioma; liga cada operação (tracker.*, host.*, notify.send) ao meio disponível (CLI, MCP, API, arquivo ou manual); consolida o que faltar em UMA rodada de perguntas; grava docs/agents/*.md e vincula nos arquivos de instrução de agente (AGENTS.md, CLAUDE.md e afins). Use quando pedirem para configurar, inicializar ou preparar o repo para os agentes, quando outra skill do kaliBR não achar docs/agents/README.md, ou quando a configuração mudou (novo tracker, novo CI, outro comando de teste).'
+description: 'Configura uma única vez um repositório para os agentes do Dédalo, em qualquer stack e com qualquer agente. Detecta tracker, host do repo, reviewers e bots, notificador, comandos de validação, labels, stack de observabilidade e idioma; liga cada operação (tracker.*, host.*, notify.send) ao meio disponível (CLI, MCP, API, arquivo ou manual); consolida o que faltar em UMA rodada de perguntas; grava docs/agents/*.md e vincula nos arquivos de instrução de agente (AGENTS.md, CLAUDE.md e afins). Use quando pedirem para configurar, inicializar ou preparar o repo para os agentes, quando outra skill do Dédalo não achar docs/agents/README.md, ou quando a configuração mudou (novo tracker, novo CI, outro comando de teste).'
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git. O script auxiliar usa bash; sem bash, siga o procedimento descrito.'
 metadata:
-  framework: kalibr
+  framework: dedalo
   version: "0.2.0"
 ---
 
@@ -133,8 +133,8 @@ opções que não se aplicam e não deixe `{{` sobrando. Arquivos: `README.md`, 
    existir e grave o bloco gerenciado (substitua se já existir):
 
    ```markdown
-   <!-- kalibr:start -->
-   ## Agentes (kaliBR)
+   <!-- dedalo:start -->
+   ## Agentes (Dédalo)
    - Configuração dos agentes: `docs/agents/README.md`. Leia antes de qualquer tarefa do ciclo
      (produto, cards, execução, review).
    - Regras de código: `instructions.md` da raiz e de cada módulo no caminho do arquivo
@@ -143,7 +143,7 @@ opções que não se aplicam e não deixe `{{` sobrando. Arquivos: `README.md`, 
      run-card, attack-local, watch-pr. Se o seu agente não carrega skills sozinho, leia
      `<skills_dir>/<nome>/SKILL.md` antes de executar a tarefa correspondente.
    - Idioma: conversa <x>, docs <y>, código <z>, commits <w>.
-   <!-- kalibr:end -->
+   <!-- dedalo:end -->
    ```
    O bloco é escrito no idioma `docs`.
 2. **Outros arquivos de instrução que já existem** (`CLAUDE.md`, `GEMINI.md`,
@@ -168,7 +168,7 @@ menos que o usuário peça para commitar.
       `manual`), e as automáticas foram testadas.
 - [ ] Cada etapa de `validation.md` tem comando ou `''` justificado, e a baseline foi
       registrada (ou marcada como não medida).
-- [ ] O bloco `kalibr` está no `AGENTS.md`, e os demais arquivos de agente existentes
+- [ ] O bloco `dedalo` está no `AGENTS.md`, e os demais arquivos de agente existentes
       apontam para ele.
 - [ ] O relatório final lista: arquivos gravados, `TODO confirmar`, baseline e o próximo passo
       (normalmente `write-rules` e depois `shape-product`).

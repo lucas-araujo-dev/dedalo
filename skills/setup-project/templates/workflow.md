@@ -1,5 +1,5 @@
 ---
-framework: kalibr
+framework: dedalo
 contract_version: 1
 lock_ttl_hours: 24          # trava mais velha que isso pode ser assumida
 max_fix_attempts: 3         # tentativas distintas antes de B4
@@ -13,7 +13,7 @@ adr_dir: docs/adr
 
 # Contrato de workflow dos agentes
 
-Este arquivo é o contrato entre as skills do kaliBR e o time. Ele pode ser editado:
+Este arquivo é o contrato entre as skills do Dédalo e o time. Ele pode ser editado:
 as skills leem daqui, não de uma cópia interna. Mudou algo aqui → mudou o comportamento
 de todos os agentes no próximo uso.
 
@@ -73,7 +73,7 @@ Para executar uma operação:
 
 - Todo texto para humanos (PRDs, cards, comentários, PRs, commits, notificações) usa o idioma
   de `README.md` → `language`. Os rótulos dos templates deste contrato são traduzidos.
-- Não se traduzem: marcadores (`[kalibr:…]`), IDs (`B1`, `RF-1`, `R-ARQ-001`, `A-3`), chaves
+- Não se traduzem: marcadores (`[dedalo:…]`), IDs (`B1`, `RF-1`, `R-ARQ-001`, `A-3`), chaves
   de frontmatter, nomes de estados do contrato e veredictos (`KILLED`, `SURVIVED`,
   `INCONCLUSIVE`). É isso que mantém as skills interoperáveis entre times e agentes.
 
@@ -113,16 +113,16 @@ O nome real de cada estado no tracker está em `tracker.md` (`states:`).
 
 Objetivo: dois agentes (ou um agente e uma pessoa) nunca trabalham no mesmo card.
 
-1. **Verificar.** Se o card tem `agent:wip` e um comentário `[kalibr:lock]` com menos de
+1. **Verificar.** Se o card tem `agent:wip` e um comentário `[dedalo:lock]` com menos de
    `lock_ttl_hours`, está travado → bloqueio **B7**. Se a trava expirou, pode assumi-la,
-   comentando `[kalibr:lock] assumida trava expirada de <agente> (<data>)`.
+   comentando `[dedalo:lock] assumida trava expirada de <agente> (<data>)`.
 2. **Travar.** Atribuir o card (`tracker.assign`, se o tracker permite), mover para
    `in_progress` (`tracker.move`), aplicar `agent:wip` (`tracker.label`) e comentar uma linha
    (`tracker.comment`):
-   `[kalibr:lock] agent=<id-da-sessão> branch=<branch> at=<ISO-8601>`
+   `[dedalo:lock] agent=<id-da-sessão> branch=<branch> at=<ISO-8601>`
 3. **Confirmar.** Reler o card. Se outra trava apareceu antes da sua, a mais antiga vence:
    remova a sua e trate como B7.
-4. **Liberar.** No park (remove `agent:wip`, comenta `[kalibr:unlock] motivo=<Bn>`) ou no
+4. **Liberar.** No park (remove `agent:wip`, comenta `[dedalo:unlock] motivo=<Bn>`) ou no
    fechamento após merge.
 
 ## Formato do card
@@ -130,13 +130,13 @@ Objetivo: dois agentes (ou um agente e uma pessoa) nunca trabalham no mesmo card
 Todo card técnico tem cabeçalho de metadados e **cinco seções**. Âncoras `path:linha` ou
 `path:início-fim` precisam existir no momento em que o card é escrito; arquivos novos usam
 `novo:` e apontam para um arquivo-modelo existente. Os títulos das seções seguem o idioma
-`docs`; a numeração 1–5 e o marcador `[kalibr:card v1]` não mudam. (Caminhos do exemplo
+`docs`; a numeração 1–5 e o marcador `[dedalo:card v1]` não mudam. (Caminhos do exemplo
 são ilustrativos.)
 
 ```markdown
 # [<TIPO>] <título no imperativo, curto>
 
-[kalibr:card v1] prd: docs/product/<slug>.md#rf-2 · depende de: <ids ou —> · tamanho: S (~80 linhas) · criticidade: alta|média|baixa · flag: <nome ou —>
+[dedalo:card v1] prd: docs/product/<slug>.md#rf-2 · depende de: <ids ou —> · tamanho: S (~80 linhas) · criticidade: alta|média|baixa · flag: <nome ou —>
 
 ## 1. Contexto
 Por que este card existe e que requisito atende (RF/RNF do PRD). Comportamento atual com
@@ -198,7 +198,7 @@ mudança duvidosa. Os sete bloqueios:
    (`tracker.comment`), com os rótulos no idioma `docs`:
 
    ```markdown
-   [kalibr:park] <Bn> — <título do bloqueio>
+   [dedalo:park] <Bn> — <título do bloqueio>
    **Evidência:** <comando + trecho curto da saída, ou âncora file:line>
    **Feito até aqui:** <passos concluídos, commits, branch, PR>
    **Para destravar:** <a decisão ou ação humana exata que falta>
@@ -219,5 +219,5 @@ mudança duvidosa. Os sete bloqueios:
 ## Marcadores de máquina
 
 As skills usam marcadores de texto para serem idempotentes (rodar de novo não duplica):
-`[kalibr:card v1]`, `[kalibr:lock]`, `[kalibr:unlock]`, `[kalibr:park]`,
-`<!-- kalibr:reply-to=<comment-id> -->` (respostas em PR), `<!-- kalibr:attack-report -->`.
+`[dedalo:card v1]`, `[dedalo:lock]`, `[dedalo:unlock]`, `[dedalo:park]`,
+`<!-- dedalo:reply-to=<comment-id> -->` (respostas em PR), `<!-- dedalo:attack-report -->`.

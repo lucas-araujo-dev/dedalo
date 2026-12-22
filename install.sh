@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala as skills do kaliBR num diretório de skills.
+# Instala as skills do Dédalo num diretório de skills.
 # Uso: ./install.sh [--link] [--force] <destino>
 #   ex.: ./install.sh ~/.claude/skills
 #        ./install.sh --link /repo/.claude/skills

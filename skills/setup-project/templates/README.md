@@ -1,5 +1,5 @@
 ---
-framework: kalibr
+framework: dedalo
 contract_version: 1
 configured_at: {{YYYY-MM-DD}}
 language:
@@ -13,7 +13,7 @@ agent_files: [{{arquivos de instrução de agente vinculados, ex.: AGENTS.md, CL
 
 # Configuração dos agentes
 
-Fonte única da verdade para as skills do kaliBR neste repositório, válida para qualquer
+Fonte única da verdade para as skills do Dédalo neste repositório, válida para qualquer
 agente e qualquer modelo. Edite à vontade: os agentes leem estes arquivos a cada execução.
 Para redetectar tudo, rode a skill `setup-project`.
 

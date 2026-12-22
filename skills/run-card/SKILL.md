@@ -3,7 +3,7 @@ name: run-card
 description: 'Executa um card de ponta a ponta, em qualquer stack. Trava o card no tracker, cria a branch, escreve os testes primeiro (test-first), implementa, valida com os comandos do projeto, respeita o orçamento de diff, roda attack-local quando a criticidade pede, abre o PR com template e labels e encadeia o watch-pr. Diante de um dos 7 bloqueios catalogados (B1–B7) faz park: salva o estado, avisa e sai limpo. Use quando pedirem para implementar, executar, pegar ou resolver um card, issue ou ticket ("implementa o #123", "pega o próximo card", "resolve ABC-42"), ou para retomar um card parado.'
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project. O script auxiliar usa bash; sem bash, siga o algoritmo descrito.'
 metadata:
-  framework: kalibr
+  framework: dedalo
   version: "0.2.0"
 ---
 
@@ -37,7 +37,7 @@ Pergunte. Em sessão não interativa, faça park em B7.
 - Com ID: `tracker.read`.
 - Sem ID ("pega o próximo"): `tracker.list_ready` e escolha o de maior prioridade, com
   dependências `done` e sem trava.
-- **Retomada:** se o card está `parked` ou tem `[kalibr:park]`, vá para [Retomar](#retomar).
+- **Retomada:** se o card está `parked` ou tem `[dedalo:park]`, vá para [Retomar](#retomar).
 
 **Definition of Ready:**
 - as cinco seções existem;
@@ -205,7 +205,7 @@ não serve.
 
 ## Retomar
 
-1. Leia o último `[kalibr:park]` do card e `.agents/state/<card>.md`, se existir.
+1. Leia o último `[dedalo:park]` do card e `.agents/state/<card>.md`, se existir.
 2. Confirme que o bloqueio foi resolvido: pergunte ou verifique (dependência mergeada, base
    verde, decisão registrada no card). Se não foi, informe e saia sem mudar nada.
 3. Trave de novo, faça `git switch` para a branch, `git rebase <remote>/<default_branch>` e

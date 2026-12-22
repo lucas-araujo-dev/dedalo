@@ -1,5 +1,5 @@
 {
-  "name": "@kalibr/cli",
+  "name": "dedalo-cli",
   "version": "0.2.0",
   "description": "Agent Skills para o ciclo de desenvolvimento, da ideia ao PR mergeado: setup, regras, produto, cards, execução test-first, ataque local e review. Agnóstico a modelo, agente, linguagem e ferramentas.",
   "keywords": [
@@ -18,18 +18,18 @@
     "gemini-cli",
     "github-copilot"
   ],
-  "homepage": "https://github.com/lucas-araujo-dev/kalibr#readme",
+  "homepage": "https://github.com/lucas-araujo-dev/dedalo#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lucas-araujo-dev/kalibr.git"
+    "url": "git+https://github.com/lucas-araujo-dev/dedalo.git"
   },
   "bugs": {
-    "url": "https://github.com/lucas-araujo-dev/kalibr/issues"
+    "url": "https://github.com/lucas-araujo-dev/dedalo/issues"
   },
   "author": "Lucas Araújo",
   "license": "MIT",
   "bin": {
-    "kalibr": "bin/kalibr.js"
+    "dedalo": "bin/dedalo.js"
   },
   "files": [
     "bin/",

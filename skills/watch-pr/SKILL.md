@@ -3,7 +3,7 @@ name: watch-pr
 description: 'Acompanha um PR (ou merge request) até o merge, em qualquer host. Lê CI e todos os comentários e reviews, de humanos e de bots; responde a cada um; aplica as correções aceitas de forma consolidada por rodada; reexecuta uma única vez checks suspeitos de flaky; e, depois do merge, faz o fechamento (card em Done, trava liberada, branch removida, notificação). Use quando o run-card abrir um PR, ou quando pedirem para acompanhar, vigiar ou cuidar de um PR ("watch-pr 45", "responde os comentários do review", "o CI do meu PR quebrou", "o PR foi aprovado, fecha o card").'
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project. Inclui um adaptador opcional (bash + gh) para GitHub; outros hosts usam as ligações de docs/agents/repo.md.'
 metadata:
-  framework: kalibr
+  framework: dedalo
   version: "0.2.0"
 ---
 
@@ -24,8 +24,8 @@ soltos, que disparam dez CIs e dez notificações.
   IDs de comentários já tratados, checks já reexecutados e último SHA visto. Assim, uma sessão
   retomada (por qualquer agente) não responde nada duas vezes nem reexecuta um flaky pela
   segunda vez.
-- Toda resposta sua no PR leva o marcador `<!-- kalibr:reply-to=<comment-id> -->`. Se o host
-  não preserva comentários HTML, use uma última linha `[kalibr:reply-to=<comment-id>]`. Antes
+- Toda resposta sua no PR leva o marcador `<!-- dedalo:reply-to=<comment-id> -->`. Se o host
+  não preserva comentários HTML, use uma última linha `[dedalo:reply-to=<comment-id>]`. Antes
   de responder, procure o marcador: ele vale mesmo sem o arquivo de estado.
 
 ## O ciclo
@@ -152,7 +152,7 @@ Depois de confirmar o merge no snapshot:
 
 1. `tracker.move` → `done` e `tracker.comment` com o link do PR, o SHA do merge e os cards de
    follow-up.
-2. Remova `agent:wip` e comente `[kalibr:unlock] motivo=merged`. Mantenha `agent:pr` no PR,
+2. Remova `agent:wip` e comente `[dedalo:unlock] motivo=merged`. Mantenha `agent:pr` no PR,
    que serve para métricas.
 3. Branch: apague a remota se o host não apagou (`delete_branch_after_merge`). Localmente:
    `git switch <default_branch> && git pull && git branch -d <branch>`.

@@ -3,7 +3,7 @@ name: attack-local
 description: 'Ataca localmente a mudança atual (branch ou PR) para achar falhas antes do review. Mapeia a superfície de ataque do diff e roda testes adversariais (entradas malformadas e limites, authz/IDOR, injeção, lógica de negócio, concorrência e idempotência, falhas de dependência) apenas no ambiente local, em até 3 rodadas, classificando cada ataque em KILLED, SURVIVED ou INCONCLUSIVE. Gera testes de regressão, bloqueia o PR quando algo sobrevive e abre cards [FIX] para falhas pré-existentes. Use quando o run-card chamar (criticidade alta), ou quando pedirem para "tentar quebrar", testar adversarialmente, fazer fuzz, procurar race condition ou checar a segurança de uma mudança antes do merge.'
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute os testes do projeto localmente, e docs/agents/ criado pelo setup-project. Os ataques são escritos no framework de testes que o projeto já usa.'
 metadata:
-  framework: kalibr
+  framework: dedalo
   version: "0.2.0"
 ---
 
@@ -126,11 +126,11 @@ Execução prática:
 ## Relatório
 
 Vai na seção de ataque do corpo do PR, ou como comentário (`host.pr.comment`) com o marcador
-`<!-- kalibr:attack-report -->`. Atualize esse comentário em vez de criar outro. O texto vai
+`<!-- dedalo:attack-report -->`. Atualize esse comentário em vez de criar outro. O texto vai
 no idioma `docs`; IDs e veredictos não se traduzem. Exemplo ilustrativo:
 
 ```markdown
-<!-- kalibr:attack-report -->
+<!-- dedalo:attack-report -->
 ### Ataque local — 2 rodadas · 9 ataques · 6 KILLED · 1 SURVIVED · 2 INCONCLUSIVE
 
 | ID | Ponto | Técnica | Veredicto | Evidência / saída |

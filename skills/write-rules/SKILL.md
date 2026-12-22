@@ -3,7 +3,7 @@ name: write-rules
 description: 'Lê o código existente, no repo inteiro ou num módulo, para extrair os padrões que o time realmente segue e grava regras imperativas e verificáveis em instructions.md (da raiz e/ou do módulo), incluindo a criticidade do domínio. Cada regra tem nível MUST/SHOULD, comando ou método de verificação e evidência file:line. Use quando pedirem para documentar convenções, padrões ou regras de código, "criar o instructions.md", "o que o agente precisa seguir neste módulo", ao fazer onboarding de um módulo para os agentes, ou quando o review aponta repetidamente o mesmo problema e vale virar regra.'
 compatibility: 'Agnóstica a modelo, agente, linguagem e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git. Funciona sem docs/agents/, usando o idioma do usuário.'
 metadata:
-  framework: kalibr
+  framework: dedalo
   version: "0.2.0"
 ---
 
@@ -76,7 +76,7 @@ do agente, ou uma ferramenta de AST que o projeto já tenha) e anote 2–3 ânco
 
 ## Passo 3: avaliar a criticidade do domínio
 
-| Criticidade | Quando | Consequência no kaliBR |
+| Criticidade | Quando | Consequência no Dédalo |
 | :--- | :--- | :--- |
 | `alta` | Dinheiro, autenticação/autorização, dados pessoais (LGPD/GDPR), infraestrutura compartilhada, operações irreversíveis | `attack-local` obrigatório; card recebe `risk:high`; sugere `protected_paths` |
 | `média` | Regras de negócio relevantes, integrações externas, dados de clientes não sensíveis | `attack-local` quando a mudança toca entrada, authz, concorrência ou cálculo |
@@ -98,7 +98,7 @@ Regras passam a valer para todos os agentes, por isso o time aprova antes. Mostr
    ou o equivalente do agente; ver `setup-project/references/detection.md` § Agentes), a
    pergunta: criar um no módulo, apontando para o `instructions.md`? Assim o agente carrega
    as regras sozinho ao trabalhar no diretório. Os agentes que não leem esses arquivos
-   continuam achando as regras pela resolução descrita no bloco `kalibr` do `AGENTS.md`.
+   continuam achando as regras pela resolução descrita no bloco `dedalo` do `AGENTS.md`.
 
 Aceite cortes e edições. Só então grave.
 
@@ -130,7 +130,7 @@ declaradas no repo. Não use ferramentas que só existem na sua sessão.
 
 ## Passo 7: vincular e relatar
 
-- Confirme que o bloco `kalibr` do `AGENTS.md` menciona a resolução de `instructions.md`
+- Confirme que o bloco `dedalo` do `AGENTS.md` menciona a resolução de `instructions.md`
   (o `setup-project` grava isso). Se algum arquivo de agente usa inclusão de arquivos (ex.:
   `@instructions.md` no `CLAUDE.md`), atualize a inclusão quando o `instructions.md` da
   raiz for novo.
