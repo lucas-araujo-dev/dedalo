@@ -201,7 +201,10 @@ Depois de confirmar o merge no snapshot:
    `git switch <default_branch> && git pull && git branch -d <branch>`.
 4. Apague `.agents/state/<card>.md`.
 5. `notify.send` (`pr_merged`).
-6. Informe quais cards ficaram desbloqueados e sugira o próximo `run-card`. Se algum
+6. Mova de `backlog` para `ready` (`tracker.move`) os cards que só esperavam este: o comentário do
+   `plan-cards` diz `aguarda:`, todas as dependências estão `done` e o Definition of Ready está
+   cumprido. Os que têm `falta:` e os `[FIX]` continuam com um humano.
+   Informe quais cards ficaram desbloqueados e sugira o próximo `run-card`. Se algum
    `instructions.md` tem `review_after` igual a este card, sugira antes o `write-rules`: já há
    código para substituir as regras de documento.
 

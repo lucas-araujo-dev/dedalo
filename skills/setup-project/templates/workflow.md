@@ -88,8 +88,8 @@ projeto não usa sem decisão humana (**B6**).
 
 | Estado (contrato) | Significado | Quem move |
 | :--- | :--- | :--- |
-| `backlog` | Existe, mas não cumpre o Definition of Ready | humano / plan-cards / attack-local |
-| `ready` | Cumpre o DoR; pode ser pego por um agente | humano / plan-cards |
+| `backlog` | Existe, mas não cumpre o Definition of Ready ou espera outro card | humano / plan-cards / attack-local |
+| `ready` | Cumpre o DoR e não tem dependência aberta; pode ser pego por um agente | humano / plan-cards / watch-pr (ao fechar a última dependência) |
 | `in_progress` | Travado por um agente ou pessoa | run-card |
 | `in_review` | PR aberto | run-card |
 | `parked` | Execução parada por um bloqueio B1–B7 | run-card / watch-pr |
@@ -136,7 +136,7 @@ são ilustrativos.)
 ```markdown
 # [<TIPO>] <título no imperativo, curto>
 
-[dedalo:card v1] prd: docs/product/<slug>.md#rf-2 · depende de: <ids ou —> · tamanho: S (~80 linhas) · criticidade: alta|média|baixa · flag: <nome ou —>
+[dedalo:card v1] prd: docs/product/<slug>.md#rf-2 · depende de: <ids ou —> · tamanho: S (~35 produção + ~45 teste) · criticidade: alta|média|baixa · flag: <nome ou —>
 
 ## 1. Contexto
 Por que este card existe e que requisito atende (RF/RNF do PRD). Comportamento atual com
@@ -146,6 +146,10 @@ Por que este card existe e que requisito atende (RF/RNF do PRD). Comportamento a
 O que muda, por arquivo, com âncoras:
 - `src/cart/total.ts:40-58` — aplicar desconto antes do imposto
 - novo: `src/cart/discount.ts` — seguir o padrão de `src/cart/tax.ts:1-30`
+
+### Contratos compartilhados entre cards
+(só se outro card consome ou produz algo daqui) `applyDiscount(total, coupon) → number` em
+centavos; produz: este; consome: <id>
 
 ## 3. Critérios de aceite
 - [ ] Dado <contexto>, quando <ação>, então <resultado observável>
@@ -171,8 +175,8 @@ Tipos: `FEAT`, `FIX`, `REFACTOR`, `CHORE`, `MIGRATION`, `TEST`, `SPIKE`.
 Um card só vai para `ready` quando:
 - os critérios de aceite são verificáveis por teste ou comando;
 - todas as âncoras existem (ou são `novo:` com modelo);
-- as dependências estão listadas e nenhuma forma ciclo;
-- o tamanho estimado cabe no orçamento de diff;
+- as dependências estão listadas, nenhuma forma ciclo e todas estão `done`;
+- o tamanho estimado (produção e testes em separado) cabe no orçamento de diff;
 - não há pergunta de produto em aberto marcada como bloqueante no PRD.
 
 ## Bloqueios e park

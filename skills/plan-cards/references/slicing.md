@@ -5,8 +5,9 @@
 2. Estimando tamanho
 3. Padrões de divisão
 4. Ordem e dependências
-5. Antipadrões
-6. Checklist final
+5. Contratos compartilhados entre cards
+6. Antipadrões
+7. Checklist final
 
 ## 1. Por que PRs pequenos
 
@@ -20,7 +21,25 @@ Some, por arquivo tocado: linhas a adicionar + linhas a remover. Testes contam (
 `diff_budget_count_tests: false` em `repo.md`); lockfiles e gerados não (ver
 `diff_budget_exclude`).
 
-Referências grosseiras (ajuste pelo código real ao redor):
+**Estime produção e testes em separado** e escreva os dois no card (`~90 produção + ~140 teste`).
+Os testes costumam ser a maior parte, e uma estimativa única os esconde. Com tudo contando para o
+orçamento, um card de 150 linhas de produção pode não caber.
+
+| Tipo de card | Testes para cada linha de produção |
+| :--- | :--- |
+| Ajuste em código já coberto | 0,5–1 |
+| Regra de negócio, endpoint | 1–1,5 |
+| Criticidade alta, concorrência, idempotência | 1,5–2,5 |
+
+São pontos de partida: meça a proporção nos PRs recentes do repo e use a dela. Regressões do
+`attack-local` ficam fora da estimativa, porque são isentas do orçamento.
+
+**Planeje os helpers de teste.** O preparo repetido (subir o servidor, criar registros,
+autenticar, controlar o relógio) cresce a cada card e estoura justamente os últimos. Coloque
+`test/helpers/` (ou o equivalente da stack) no primeiro card que precisa dele, com as linhas na
+estimativa, e cite o arquivo como âncora nos seguintes.
+
+Referências grosseiras do total, produção + testes (ajuste pelo código real ao redor):
 
 | Mudança | Linhas típicas |
 | :--- | :--- |
@@ -64,7 +83,28 @@ Em ordem de preferência:
 - `SPIKE` (investigação com prazo) quando a incerteza técnica impede estimar. A saída dele
   é uma nota/ADR, não código de produção.
 
-## 5. Antipadrões
+## 5. Contratos compartilhados entre cards
+
+Quando C3 cria uma função que só C4 vai usar, C3 passa nos próprios testes com qualquer formato, e
+C4 descobre tarde que faltava um campo. Escreva o contrato antes, igual nos dois cards, dentro da
+seção 2:
+
+```markdown
+### Contratos compartilhados entre cards
+- **`promoverProximo(db, eventoId, agora)`** em `src/dominio/reservas.js`
+  - Produz: C3 · Consome: C4, C5
+  - Retorna: `{ id: number, status: 'HOLD', expiresAt: string (ISO-8601 UTC) } | null`
+  - Erros: não lança; `null` quando a fila está vazia
+  - Invariante: roda dentro da transação de quem chama; não abre outra
+```
+
+- Liste só o que cruza a fronteira de um card. Detalhe interno fica fora.
+- Consumidor que ainda não existe também conta: "C5 vai precisar de X" é o caso típico.
+- Se o contrato mudar durante a execução, o `run-card` atualiza os cards consumidores e avisa no
+  PR.
+- Contrato muito grande é sinal de corte no lugar errado: talvez os dois cards sejam um só.
+
+## 6. Antipadrões
 
 | Antipadrão | Problema | Faça |
 | :--- | :--- | :--- |
@@ -75,14 +115,15 @@ Em ordem de preferência:
 | Âncora só com nome de arquivo grande | Agente gasta tempo procurando | `path:linha` ou intervalo |
 | Card que depende de decisão em aberto, em `ready` | Vira B1 na execução | `backlog` + pergunta registrada |
 
-## 6. Checklist final (por card)
+## 7. Checklist final (por card)
 
 - [ ] Título no imperativo, com tipo (`[FEAT]`, `[FIX]`...).
 - [ ] Cinco seções presentes e preenchidas.
 - [ ] Todas as âncoras verificadas abrindo o arquivo.
 - [ ] Critérios de aceite testáveis e ligados a RF/CA.
 - [ ] Testes nomeados, com arquivo-modelo e comando focado.
-- [ ] Estimativa ≤ 80% do orçamento.
+- [ ] Estimativa com produção e testes em separado, ≤ 80% do orçamento.
+- [ ] Contratos com outros cards escritos nos dois lados.
 - [ ] Dependências reais, sem ciclo.
 - [ ] Fora de escopo explícito.
 - [ ] Criticidade e labels corretas.

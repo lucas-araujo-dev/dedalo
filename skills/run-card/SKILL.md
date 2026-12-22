@@ -95,6 +95,9 @@ linguagem, ferramenta ou dependência que o projeto não usa, é **B6**.
   arquivos-modelo das âncoras.
 - **Instrumente** conforme o `observability.md`.
 - Feature flag se o card pede, com o mecanismo de flags que o projeto já usa.
+- Cumpra à risca os "Contratos compartilhados entre cards" da seção 2, se houver: outro card
+  conta com eles. Se precisar mudar um, atualize os cards consumidores (`tracker.comment`) e
+  registre no PR.
 - Nada fora da seção 2 do card. Achou outro problema? Anote para o PR e para um card
   sugerido, mas não corrija agora.
 
