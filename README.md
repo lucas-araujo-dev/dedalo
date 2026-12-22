@@ -141,6 +141,11 @@ de barra também aceitam o nome direto.
 "acompanha o PR 87"                              → watch-pr
 ```
 
+**Projeto novo, ainda sem código:** `setup-project` → `shape-product` → `plan-cards` (registra o
+ADR) → `write-rules` (regras a partir do PRD e do ADR, `origin: greenfield`) → `run-card`. Depois
+do merge do primeiro card, rode `write-rules` de novo para trocar documento por evidência no
+código.
+
 ## Cobertura do workflow de engenharia
 
 | Estágio | Coberto por | Observação |
@@ -164,7 +169,7 @@ skills/
   write-rules/     SKILL.md · references/rule-format.md
   shape-product/   SKILL.md · references/prd-template.md
   plan-cards/      SKILL.md · references/slicing.md
-  run-card/        SKILL.md · scripts/diff-budget.sh
+  run-card/        SKILL.md · references/pr-template.md · scripts/diff-budget.sh
   attack-local/    SKILL.md · references/attack-catalog.md
   watch-pr/        SKILL.md · scripts/github-pr-snapshot.sh (adaptador opcional)
 bin/dedalo.js     CLI do pacote npm (zero dependências, Node ≥ 18)

@@ -13,14 +13,30 @@ have() { command -v "$1" >/dev/null 2>&1; }
 tmo() { if have timeout; then timeout "$@"; else shift; "$@"; fi; }
 exists() { for f in "$@"; do [ -e "$f" ] && echo "$f"; done; return 0; }
 
+# Branch padrão e de onde veio a resposta. origin/HEAD só existe depois de um clone (ou de
+# 'git remote set-head'); em repo criado com 'git init' ele falta.
+default_branch() {
+  local b
+  if b=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null); then
+    echo "${b#origin/} (fonte: origin/HEAD)"; return
+  fi
+  for b in main master; do
+    if git show-ref --verify --quiet "refs/remotes/origin/$b"; then
+      echo "$b (fonte: origin/$b existe; origin/HEAD não configurado)"; return
+    fi
+  done
+  b=$(git branch --show-current 2>/dev/null)
+  if [ -n "$b" ]; then echo "$b (fonte: branch atual; origin/HEAD não configurado, confirme)"
+  else echo "main (fonte: fallback; nenhuma branch identificada, confirme)"; fi
+}
+
 echo "# dedalo detect — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "root: $ROOT"
 
 section "git"
 if git rev-parse --git-dir >/dev/null 2>&1; then
   git remote -v 2>/dev/null | awk '{print $1, $2}' | sort -u
-  printf 'default_branch: '
-  git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo "(desconhecida; tente: git remote show origin)"
+  echo "default_branch: $(default_branch)"
   echo "current_branch: $(git branch --show-current 2>/dev/null)"
   echo "--- últimos 30 commits (assunto)"
   git log -30 --format='%s' 2>/dev/null

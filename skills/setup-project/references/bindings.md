@@ -110,6 +110,7 @@ Comentar = acrescentar à seção `## Log` no fim do arquivo. Buscar = busca tex
 | Comentário (fallback universal) | `tracker.comment` no card ou `host.pr.comment` no PR, mencionando o responsável |
 | Webhook de chat | `curl -sS -X POST "$<SECRET_ENV>" -H 'Content-Type: application/json' --data @{body_file}` |
 | CLI/MCP de chat ou e-mail | ferramenta equivalente disponível ao time |
+| `manual` | o agente escreve o aviso na conversa, ou o devolve ao orquestrador que o chamou; sem webhook nem segredo |
 
 ## 4. Ligações via MCP
 

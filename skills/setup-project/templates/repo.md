@@ -5,14 +5,15 @@ default_branch: {{main}}
 branch_pattern: '{type}/{card}-{slug}'          # default; type = feat|fix|chore|refactor|test
 commit_convention: {{conventional | ticket-prefix | free}}
 commit_example: '{{exemplo real tirado do histórico}}'
-pr_template: {{caminho do template de PR/MR | none}}
+pr_template: {{caminho no repo, URL do padrão da organização, ou none}}   # none: modelo padrão do run-card
 pr_title_pattern: '[{card}] {title}'            # default
 pr_labels: [agent:pr]
 draft_first: {{false}}           # abrir PR como draft até o watch-pr confirmar CI verde
 merge_strategy: {{squash | rebase | merge}}
 merge_policy: {{human}}          # human: só humanos mergeiam | auto-merge: agente liga o auto-merge após aprovação | agent: agente mergeia quando todos os gates passam
 delete_branch_after_merge: {{true}}
-diff_budget_lines: {{300}}       # linhas adicionadas + removidas por PR
+diff_budget_lines: {{300}}       # linhas adicionadas + removidas por PR; o card pode baixar; subir exige autorização humana
+diff_budget_count_tests: {{true}}   # false: só produção conta. Regressões do attack-local são sempre isentas
 diff_budget_exclude:             # globs: lockfiles, gerados, snapshots da stack do projeto
   - '{{ex.: *.lock}}'
   - '{{ex.: *generated*}}'
@@ -32,7 +33,7 @@ request, merge request ou equivalente do host. `{pr}`, `{run}`, `{thread}`, `{co
 | Operação | Meio | Como |
 | :--- | :--- | :--- |
 | `host.pr.create` (título, corpo, base, labels, reviewers, draft) | {{cli/mcp/api/manual}} | {{...}} |
-| `host.pr.snapshot` (estado, mergeável, checks, reviews, threads não resolvidas com IDs, comentários gerais) | | {{...}} |
+| `host.pr.snapshot` (estado, mergeável, checks, se há CI, último relatório de ataque, reviews, threads não resolvidas com IDs, comentários gerais) | | {{...}} |
 | `host.pr.search` (PRs abertos por termo ou arquivo) | | {{...}} |
 | `host.pr.comment` (criar ou editar comentário geral) | | {{...}} |
 | `host.pr.reply` (responder numa thread de review) | | {{...}} |

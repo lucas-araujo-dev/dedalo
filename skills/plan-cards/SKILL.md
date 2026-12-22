@@ -19,7 +19,8 @@ chatos de desfazer.
 - `docs/agents/` configurado. Sem ele, ofereça rodar `setup-project`. Se o usuário quiser
   seguir assim mesmo, use `tracker: local` e o orçamento de 300 linhas.
 - Leia `docs/agents/workflow.md` (formato do card, Definition of Ready, labels, operações,
-  idioma), `tracker.md` e `repo.md` (`diff_budget_lines`). As operações `tracker.*` e
+  idioma, `adr_dir`), `tracker.md` (`states`, `state_mechanism`) e `repo.md`
+  (`diff_budget_lines`, `diff_budget_count_tests`). As operações `tracker.*` e
   `host.*` usam as ligações desses arquivos.
 - Entrada: caminho de um PRD, ID de um item no tracker ou uma descrição. Se for um PRD com
   Open question **bloqueante**, pare e liste-as. Fatiar em cima de dúvida bloqueante gera
@@ -49,8 +50,20 @@ a lacuna) ou **em conflito** (vira dependência ou pergunta). Esse relatório en
 
 Se o escopo exige decisão estrutural (serviço novo, schema, contrato público, troca de
 biblioteca), escreva uma nota curta: uma seção "Notas técnicas" no PRD ou um ADR em
-`docs/adr/NNNN-<slug>.md` (contexto, decisão, alternativas, consequências). Decisões
-irreversíveis **não são tomadas aqui**. Elas aparecem na prévia como perguntas, e os cards
+`<adr_dir>/NNNN-<slug>.md` (contexto, decisão, alternativas, consequências).
+
+- **`adr_dir` vem do frontmatter de `docs/agents/workflow.md`.** Só use `docs/adr` se a chave não
+  existir. Se o repo já guarda ADRs em outra pasta, siga a pasta real e proponha corrigir a
+  chave.
+- **Numere pelo que existe:** liste o diretório e use o próximo número. Leia os ADRs em vigor
+  antes de decidir de novo o que já foi decidido.
+- **Em projeto novo, o ADR é obrigatório** (stack, persistência, contrato de erro, concorrência),
+  porque o `write-rules` extrai as regras dele. Ele fica `proposto` até a aprovação da prévia
+  (passo 6) e então passa a `aceito`.
+- As restrições técnicas que o stakeholder deu no PRD (seção 9) entram no ADR como contexto, já
+  decididas.
+
+Decisões irreversíveis **não são tomadas aqui**. Elas aparecem na prévia como perguntas, e os cards
 que dependem delas ficam em `backlog`.
 
 ## Passo 4: fatiar
@@ -60,8 +73,12 @@ Leia `references/slicing.md` antes de fatiar. Em resumo:
 - **1 card = 1 PR = 1 intenção revisável**, com testes no mesmo card.
 - **Fatias verticais** (um caminho funcionando de ponta a ponta) antes de fatias por camada.
 - **Ordem do grafo:** schema/infra → domínio → interface/integração.
-- **Tamanho:** estime linhas por arquivo. O card precisa caber em `diff_budget_lines`.
+- **Tamanho:** estime linhas por arquivo, com **produção e testes em separado**. O card precisa
+  caber em `diff_budget_lines` (a soma, ou só produção se `diff_budget_count_tests: false`).
   S ≤ 100, M ≤ 200, L ≤ orçamento. Acima disso, divida.
+- **Helpers de teste cedo:** se vários cards vão precisar do mesmo preparo (subir o app, criar
+  registros, relógio controlável), planeje `test/helpers/` (ou o equivalente da stack) num dos
+  primeiros cards.
 - **Migração em expand/contract:** cards separados para expandir, migrar uso e contrair.
 - **Refactor separado de mudança de comportamento.**
 - **Feature flag** quando o comportamento visível fica incompleto entre cards.
@@ -79,7 +96,15 @@ cinco seções numeradas: **1 Contexto, 2 Mudança, 3 Critérios de aceite, 4 Te
 - Critérios de aceite derivados dos CA/RF do PRD, citando o ID.
 - Seção 4 diz **quais testes** escrever, onde, seguindo qual teste existente, e o comando
   focado.
-- Criticidade = a maior entre os módulos tocados (do `instructions.md`). Alta → `risk:high`.
+- Criticidade = a maior entre os módulos tocados (do `instructions.md`). Em projeto novo, que
+  ainda não tem `instructions.md`, avalie pelo PRD com a tabela do `write-rules`, passo 3.
+  Alta → `risk:high`.
+- **Contratos compartilhados entre cards.** Se um card cria ou antecipa algo que outro card vai
+  consumir (função, schema, formato de objeto, evento, código de erro), a seção 2 dos **dois**
+  leva a subseção `### Contratos compartilhados entre cards`, com o mesmo texto: nome e caminho,
+  assinatura ou shape com tipos, erros, invariantes, quem produz e quem consome. Sem isso, cada
+  card inventa o seu formato e o segundo descobre a diferença no meio da execução. Modelo em
+  `references/slicing.md` § 5.
 - Dependências por referência temporária (`C1`, `C2`...) até existirem IDs reais. Garanta
   que não há ciclo.
 
@@ -87,12 +112,14 @@ cinco seções numeradas: **1 Contexto, 2 Mudança, 3 Critérios de aceite, 4 Te
 
 Mostre numa mensagem, antes de criar qualquer coisa:
 
-1. **Tabela:** ordem, ref, título, tipo, tamanho estimado, depende de, criticidade, RFs.
+1. **Tabela:** ordem, ref, título, tipo, linhas estimadas (produção + testes), depende de, estado
+   inicial, criticidade, RFs.
 2. **Cobertura:** cada RF → cards, ou "já existe" / "fora de escopo" com motivo. Nenhum RF
    pode sumir sem explicação.
 3. **Relatório de redundância** do passo 2.
-4. **Perguntas** (decisões técnicas, conflitos).
-5. **Corpo completo de cada card.** Se forem mais de ~6, mostre a tabela e os 2 primeiros
+4. **Contratos compartilhados:** cada um, com o card que produz e os que consomem.
+5. **Perguntas** (decisões técnicas, conflitos).
+6. **Corpo completo de cada card.** Se forem mais de ~6, mostre a tabela e os 2 primeiros
    inteiros e ofereça os demais.
 
 Peça aprovação explícita. Aceite edições ("junta C3 e C4", "tira o C6") e mostre a prévia
@@ -106,19 +133,34 @@ Sem sessão interativa (sem como receber o "sim"): grave a prévia em
 Depois do "sim":
 
 1. Crie na ordem topológica, para que `depende de` use IDs reais (`tracker.create`).
-2. Estado (`tracker.move`): `ready` se cumpre o Definition of Ready; senão `backlog`, com o
-   motivo num comentário (`tracker.comment`).
-3. Labels (`tracker.label`): `size:*`, `risk:high` quando aplicável, mais as do time.
+2. Estado inicial, já na criação:
+
+   | Card | Estado | Label, se `state_mechanism: label` |
+   | :--- | :--- | :--- |
+   | Sem dependência aberta e cumpre o Definition of Ready (o primeiro do grafo, e qualquer outro que possa andar em paralelo) | `ready` | `status:ready` |
+   | Depende de card que ainda não está `done` | `backlog` | `status:backlog` |
+   | Não cumpre o Definition of Ready | `backlog` | `status:backlog` |
+
+   Use o nome real mapeado em `states` do `tracker.md`. Se o estado é coluna ou status nativo, faça
+   com `tracker.move` e não crie a label: duas fontes para o mesmo estado divergem. Em `backlog`,
+   comente o motivo (`tracker.comment`), porque é ele que diz quem promove depois:
+   `aguarda: #12` (o `watch-pr` move para `ready` no fechamento da dependência) ou
+   `falta: <o quê>` (um humano resolve).
+3. Demais labels (`tracker.label`): `size:*`, `risk:high` quando aplicável, mais as do time.
 4. Vincule ao épico/item de produto, se houver.
 5. Atualize `cards:` no frontmatter do PRD e a seção de cobertura.
-6. Relate os IDs criados e qual card está pronto para o `run-card` primeiro.
+6. Relate os IDs criados e qual card está pronto para o `run-card` primeiro. Em projeto novo,
+   com o ADR aprovado, o próximo passo é o `write-rules`, antes do primeiro `run-card`.
 
 ## Pronto quando
 
 - [ ] Todo RF do escopo está coberto por card(s) ou marcado "já existe" / "fora de escopo",
       com motivo.
-- [ ] Todo card tem as 5 seções, âncoras verificadas, estimativa ≤ 80% do orçamento e
-      dependências sem ciclo.
+- [ ] Todo card tem as 5 seções, âncoras verificadas, estimativa (produção e testes) ≤ 80% do
+      orçamento e dependências sem ciclo.
+- [ ] Todo contrato entre cards está escrito, igual, em quem produz e em quem consome.
+- [ ] Cada card nasceu com o estado certo: `ready` sem dependência aberta, `backlog` com o motivo
+      comentado.
 - [ ] A prévia foi aprovada antes de qualquer `tracker.create` (ou foi gravada em arquivo,
       sem criar nada, em sessão não interativa).
 - [ ] O PRD aponta para os cards criados, e o relatório diz qual card executar primeiro.

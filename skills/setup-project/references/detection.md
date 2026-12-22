@@ -27,18 +27,25 @@ Sinais em ordem de força:
 5. Nada disso → `local` (cards em `docs/cards/`).
 
 Estados: liste as colunas/status reais e associe aos 6 estados do contrato. Sem quadro,
-estado pode ser label (`status:ready`), com `done` = card fechado.
+estado é label (`status:*`, nomes em § 6), com `done` = card fechado.
 
 ## 2. Repo e host
 
-- Host: URL do remote. Branch padrão: `git symbolic-ref refs/remotes/origin/HEAD`.
+- Host: URL do remote. Branch padrão: `git symbolic-ref refs/remotes/origin/HEAD`. Em repo novo,
+  sem `origin/HEAD`: `origin/main` ou `origin/master`, se existir; senão a branch atual
+  (`git branch --show-current`); em último caso, `main`. Fora do primeiro caso, confirme na rodada
+  de perguntas.
 - Padrão de branch: `git branch -r --sort=-committerdate`.
 - Convenção de commit: nos últimos 30 assuntos, ≥ 70% `tipo(escopo): ...` → conventional;
   `ABC-123 ...` → ticket-prefix.
 - Estratégia de merge: commits de merge na branch padrão vs. assuntos com `(#123)`
   (squash), ou as configurações do host, quando legíveis.
 - Template de PR: procure `*pull_request_template*`, `*merge_request_templates*`,
-  `PULL_REQUEST_TEMPLATE*` em qualquer pasta de configuração do host.
+  `PULL_REQUEST_TEMPLATE*` em qualquer pasta de configuração do host. Sem um no repo, veja se há
+  padrão da organização (no GitHub, o repositório `<org>/.github`: `gh api
+  repos/<org>/.github/contents/PULL_REQUEST_TEMPLATE.md`, ou o mesmo arquivo em `.github/` e
+  `docs/`; no GitLab, o template do grupo). Nenhum dos dois: `none`, e o `run-card` usa o modelo
+  padrão dele. Não crie um template no repo sem o time pedir.
 
 ## 3. Review
 
@@ -50,7 +57,8 @@ estado pode ser label (`status:ready`), com `done` = card fechado.
 ## 4. Notificador
 
 Preferência: o que o time já usa (chat, e-mail) via CLI/API/MCP → comentário no card ou no
-PR, que sempre funciona e é o default seguro. Nunca grave URL de webhook ou token no repo.
+PR, que sempre funciona e é o default seguro. Quem acompanha o agente pela própria conversa, ou por
+um orquestrador, pode usar o canal `manual`: o aviso vai no chat, sem webhook. Nunca grave URL de webhook ou token no repo.
 
 ## 5. Validação
 
@@ -79,7 +87,22 @@ PR, que sempre funciona e é o default seguro. Nunca grave URL de webhook ou tok
 
 Liste as labels do host (`host.label.*` ou leitura direta) e compare com `workflow.md`.
 Cores sugeridas: `agent:*` FBCA04, `attack:survived` B60205, `type:fix` D93F0B, `size:*`
-C5DEF5, `risk:high` B60205. Host sem labels: registre o equivalente (tags, prefixo no título)
+C5DEF5, `risk:high` B60205.
+
+**Labels de estado**, só quando `state_mechanism: label`:
+
+| Estado (contrato) | Label | Cor |
+| :--- | :--- | :--- |
+| `backlog` | `status:backlog` | EDEDED |
+| `ready` | `status:ready` | 0E8A16 |
+| `in_progress` | `status:in-progress` | 1D76DB |
+| `in_review` | `status:in-review` | 5319E7 |
+| `parked` | `status:parked` | D93F0B |
+| `done` | nenhuma: a issue fechada já diz isso | |
+
+Se o time quiser ver `done` como label, use `status:done` (cor 8250DF), aplicada ao fechar.
+
+Host sem labels: registre o equivalente (tags, prefixo no título)
 na seção Observações do `repo.md`.
 
 ## 7. Observabilidade

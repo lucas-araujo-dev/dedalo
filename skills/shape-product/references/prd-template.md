@@ -8,7 +8,7 @@ status: draft            # draft | ready | in_progress | done
 owner: <quem decide produto, se informado>
 created: <YYYY-MM-DD>
 updated: <YYYY-MM-DD>
-tracker_item: <id ou —>
+tracker_item: —          # opcional: ID do épico, preenchido quando ele for criado (antes do commit)
 cards: []                # preenchido pelo plan-cards
 ---
 
@@ -55,7 +55,16 @@ cards: []                # preenchido pelo plan-cards
 <Fatos do código hoje, com âncoras `file:line`. Omitir se a ideia é totalmente nova.>
 
 ## 9. Riscos e restrições
+### Riscos
 - …
+### Restrições técnicas dadas
+<Só o que o stakeholder, um contrato, a lei ou o ambiente existente já fixou, como foi dito. O que
+ainda é escolha (camadas, schema, bibliotecas, estratégia de concorrência) fica para o ADR, no
+plan-cards. Sem restrições, escreva "Nenhuma informada".>
+
+| ID | Restrição | Origem |
+| :--- | :--- | :--- |
+| RT-1 | Node.js 24, sem dependências externas | <quem> em <data> |
 
 ## 10. Open questions
 | ID | Pergunta | Bloqueante? | Quem responde | Status |
@@ -66,6 +75,14 @@ cards: []                # preenchido pelo plan-cards
 | Data | Decisão | Quem | Contexto |
 | :--- | :--- | :--- | :--- |
 ```
+
+## Exemplo de restrição e de decisão
+
+Usuário: "tem que ser SQLite, porque o servidor do cliente não tem outro banco".
+
+- ✅ PRD: `RT-1: persistência em SQLite. Origem: <quem> em <data> (o servidor do cliente não tem outro banco)`.
+- ❌ PRD: "Usar SQLite em modo WAL, com `busy_timeout` de 5 s" (o modo e o timeout são decisão de
+  arquitetura: vão para o ADR).
 
 ## Exemplo de "não inventar"
 

@@ -88,8 +88,8 @@ projeto não usa sem decisão humana (**B6**).
 
 | Estado (contrato) | Significado | Quem move |
 | :--- | :--- | :--- |
-| `backlog` | Existe, mas não cumpre o Definition of Ready | humano / plan-cards / attack-local |
-| `ready` | Cumpre o DoR; pode ser pego por um agente | humano / plan-cards |
+| `backlog` | Existe, mas não cumpre o Definition of Ready ou espera outro card | humano / plan-cards / attack-local |
+| `ready` | Cumpre o DoR e não tem dependência aberta; pode ser pego por um agente | humano / plan-cards / watch-pr (ao fechar a última dependência) |
 | `in_progress` | Travado por um agente ou pessoa | run-card |
 | `in_review` | PR aberto | run-card |
 | `parked` | Execução parada por um bloqueio B1–B7 | run-card / watch-pr |
@@ -104,10 +104,14 @@ O nome real de cada estado no tracker está em `tracker.md` (`states:`).
 | `agent:wip` | Card travado por um agente | run-card |
 | `agent:parked` | Execução parada; ver comentário de park | run-card / watch-pr |
 | `agent:pr` | PR aberto por agente | run-card |
-| `attack:survived` | Ataque local encontrou falha na mudança | attack-local |
+| `attack:survived` | Ataque local encontrou falha na mudança. Sai só após revalidação com 0 SURVIVED da mudança | attack-local (aplica e remove; o watch-pr remove se ele não tiver permissão) |
 | `type:fix` | Card de correção gerado por agente | attack-local / watch-pr |
 | `size:S` `size:M` `size:L` | Tamanho estimado (S ≤ 100, M ≤ 200, L ≤ orçamento) | plan-cards |
 | `risk:high` | Toca domínio de criticidade alta | plan-cards / run-card |
+| `status:backlog` `status:ready` `status:in-progress` `status:in-review` `status:parked` | Estado do card, uma por vez. Só quando `state_mechanism: label` | quem move o card (`tracker.move`) |
+
+`done` não precisa de label: card fechado já é `done`. Se o time quiser vê-lo, `status:done` é
+opcional.
 
 ## Trava (lock)
 
@@ -136,7 +140,7 @@ são ilustrativos.)
 ```markdown
 # [<TIPO>] <título no imperativo, curto>
 
-[dedalo:card v1] prd: docs/product/<slug>.md#rf-2 · depende de: <ids ou —> · tamanho: S (~80 linhas) · criticidade: alta|média|baixa · flag: <nome ou —>
+[dedalo:card v1] prd: docs/product/<slug>.md#rf-2 · depende de: <ids ou —> · tamanho: S (~35 produção + ~45 teste) · criticidade: alta|média|baixa · flag: <nome ou —>
 
 ## 1. Contexto
 Por que este card existe e que requisito atende (RF/RNF do PRD). Comportamento atual com
@@ -146,6 +150,10 @@ Por que este card existe e que requisito atende (RF/RNF do PRD). Comportamento a
 O que muda, por arquivo, com âncoras:
 - `src/cart/total.ts:40-58` — aplicar desconto antes do imposto
 - novo: `src/cart/discount.ts` — seguir o padrão de `src/cart/tax.ts:1-30`
+
+### Contratos compartilhados entre cards
+(só se outro card consome ou produz algo daqui) `applyDiscount(total, coupon) → number` em
+centavos; produz: este; consome: <id>
 
 ## 3. Critérios de aceite
 - [ ] Dado <contexto>, quando <ação>, então <resultado observável>
@@ -160,7 +168,8 @@ O que muda, por arquivo, com âncoras:
 ## 5. Limites
 - Fora de escopo: …
 - Riscos e rollback: …
-- Orçamento de diff: ≤ <diff_budget_lines> linhas (exclusões em repo.md)
+- Orçamento de diff: ≤ <diff_budget_lines> linhas (exclusões em repo.md; regressões do
+  attack-local isentas). Teto maior que o do repo só com autorização: <quem, quando>
 ```
 
 Tipos: `FEAT`, `FIX`, `REFACTOR`, `CHORE`, `MIGRATION`, `TEST`, `SPIKE`.
@@ -170,8 +179,8 @@ Tipos: `FEAT`, `FIX`, `REFACTOR`, `CHORE`, `MIGRATION`, `TEST`, `SPIKE`.
 Um card só vai para `ready` quando:
 - os critérios de aceite são verificáveis por teste ou comando;
 - todas as âncoras existem (ou são `novo:` com modelo);
-- as dependências estão listadas e nenhuma forma ciclo;
-- o tamanho estimado cabe no orçamento de diff;
+- as dependências estão listadas, nenhuma forma ciclo e todas estão `done`;
+- o tamanho estimado (produção e testes em separado) cabe no orçamento de diff;
 - não há pergunta de produto em aberto marcada como bloqueante no PRD.
 
 ## Bloqueios e park
@@ -213,11 +222,13 @@ mudança duvidosa. Os sete bloqueios:
 | Veredicto | Significado | Saída |
 | :--- | :--- | :--- |
 | `KILLED` | A defesa funcionou: o ataque foi rejeitado/tratado como o oráculo exige | Vira teste de regressão se cobre algo ainda não testado |
-| `SURVIVED` | O ataque teve sucesso: comportamento errado, crash, vazamento, corrida | Na mudança → bloqueia o PR. Pré-existente → card `[FIX]` |
+| `SURVIVED` | O ataque teve sucesso: comportamento errado, crash, vazamento, corrida | Na mudança → bloqueia o PR. Pré-existente (confirmado na base) → card `[FIX]`, um por causa raiz |
 | `INCONCLUSIVE` | Não foi possível decidir localmente (sem oráculo claro, precisa de infra externa, não determinístico) | Registrado no PR com o que faltaria para decidir |
 
 ## Marcadores de máquina
 
 As skills usam marcadores de texto para serem idempotentes (rodar de novo não duplica):
 `[dedalo:card v1]`, `[dedalo:lock]`, `[dedalo:unlock]`, `[dedalo:park]`,
-`<!-- dedalo:reply-to=<comment-id> -->` (respostas em PR), `<!-- dedalo:attack-report -->`.
+`<!-- dedalo:reply-to=<comment-id> -->` (respostas em PR), `<!-- dedalo:attack-report -->`
+(relatório de ataque; traz abaixo do título a linha `head_sha:` com o commit atacado),
+`<!-- dedalo:evidence -->` (evidências do PR, quando o template do time não tem seção para elas).

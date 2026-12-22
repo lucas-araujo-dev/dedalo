@@ -29,6 +29,23 @@ afirmação do documento é de um destes três tipos:
 Sugerir opções é ótimo ("costuma-se usar p99 < 300 ms para isso; quer adotar?"). Registrar
 uma sugestão como decisão sem o "sim" do usuário não é aceitável.
 
+## Restrição técnica não é decisão de arquitetura
+
+"Nunca o *como*" não significa ignorar o que o stakeholder já fixou. A diferença está em quem
+decidiu, e por quê:
+
+| | Restrição técnica dada | Decisão de arquitetura |
+| :--- | :--- | :--- |
+| Origem | Dita pelo stakeholder, ou imposta por contrato, lei ou ambiente existente | Escolhida por quem projeta a solução, entre alternativas |
+| Exemplo | "Tem que rodar em Node.js 24, sem dependências"; "os dados ficam no Brasil" | "Usar `BEGIN IMMEDIATE` nas reservas"; "separar em camadas"; formato das tabelas |
+| Onde fica | **PRD**, seção 9, com quem disse e quando | **ADR**, escrito pelo `plan-cards` |
+
+- Registre a restrição como foi dita, sem completar. "Usar SQLite" não autoriza escrever no PRD
+  qual driver ou qual modo de journal.
+- Se o stakeholder sugere uma solução sem fixá-la ("talvez Redis?"), pergunte se é restrição ou
+  ideia. Ideia vai para as Open questions, não bloqueante, para o ADR avaliar.
+- Se foi você quem propôs a tecnologia, é decisão de arquitetura: deixe para o ADR.
+
 ## Passo 0: contexto
 
 - Leia `docs/agents/README.md` (idioma) e `docs/agents/tracker.md`, se existirem.
@@ -81,15 +98,24 @@ escrever). Pontos que mais importam:
   alimenta o que o `run-card` instrumenta.
 - **Status:** `draft` enquanto houver Open question bloqueante; `ready` quando não houver.
 
-## Passo 4: tracker (se configurado)
+## Passo 4: tracker e commit, nesta ordem
 
-Se `tracker.md` existe e não é `local`, ofereça criar o item de produto (épico) com resumo
-de 3 linhas, link para o PRD e as Open questions bloqueantes. Crie só com o "sim" do
-usuário, via `tracker.create_epic` (ligação em `tracker.md`; regras em "Operações" do
-`workflow.md`). Grave o ID no frontmatter do PRD (`tracker_item:`).
+O PRD aponta para o épico e o épico aponta para o PRD. Para não precisar de dois commits, crie o
+épico **antes** de commitar:
 
-O link do PRD só funciona para outras pessoas depois do commit. Sugira o commit
-(`docs(product): <slug>`). Não faça por conta própria, a menos que o usuário peça.
+1. **Épico.** Se `tracker.md` existe e não é `local`, ofereça criar o item de produto com resumo
+   de 3 linhas, link para o PRD e as Open questions bloqueantes. Crie só com o "sim" do usuário,
+   via `tracker.create_epic` (ligação em `tracker.md`; regras em "Operações" do `workflow.md`).
+   O link já pode ser escrito, porque o caminho é conhecido: use a URL do arquivo na branch
+   padrão (`.../<default_branch>/docs/product/<slug>.md`) e avise que ela abre depois que o
+   commit chegar lá.
+2. **`tracker_item`.** Grave o ID recebido no frontmatter do PRD.
+3. **Commit único.** Sugira `docs(product): <slug>`, já com o `tracker_item` preenchido. Não
+   faça por conta própria, a menos que o usuário peça.
+
+`tracker_item` é **opcional até o épico existir**. Sem tracker, com tracker local ou se o usuário
+não quis criar agora, deixe `—` e siga: isso não impede o status `ready` nem o `plan-cards`. Se o
+épico nascer depois, preencha na próxima alteração do PRD.
 
 ## Passo 5: fechar
 
@@ -103,4 +129,6 @@ passo. Com `ready`, é o `plan-cards`. Com `draft`, diga exatamente o que falta 
       dono e flag de bloqueante). Nenhum número foi inventado.
 - [ ] Cada RF é testável e tem pelo menos um critério de aceite Dado/Quando/Então.
 - [ ] O status é `ready` só sem Open question bloqueante.
-- [ ] O item no tracker foi criado só com o "sim" do usuário.
+- [ ] O item no tracker foi criado só com o "sim" do usuário e antes do commit do PRD, com o ID em
+      `tracker_item` (ou `—`, se não há épico).
+- [ ] As restrições técnicas têm autor e data, e nenhuma decisão de arquitetura entrou no PRD.

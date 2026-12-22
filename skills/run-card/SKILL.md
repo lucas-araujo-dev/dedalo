@@ -62,7 +62,8 @@ git switch -c <branch_pattern preenchido> <remote>/<default_branch>
 
 Rode a validação relevante **antes de mudar qualquer coisa**: `test_focused` nos testes da
 área, mais as etapas rápidas (format, lint, typecheck) que existirem. Se a base já está
-vermelha, é **B3**. Sem a baseline você acaba culpando a sua mudança, ou "consertando" o que
+vermelha, é **B3**. Exceção: num repo ainda sem testes, o runner que sai com erro só por não achar
+nenhum (ver "Observações" do `validation.md`) não é base vermelha. Sem a baseline você acaba culpando a sua mudança, ou "consertando" o que
 não é seu.
 
 ## Passo 4: regras aplicáveis
@@ -89,12 +90,54 @@ linguagem, ferramenta ou dependência que o projeto não usa, é **B6**.
    no histórico do PR. Com merge/rebase, mantenha testes e código no mesmo commit, para não
    deixar commit vermelho na branch padrão.
 
+**Avance por fatias.** Comece pelo caminho feliz do primeiro critério, porque é ele que prova que
+o ponto de entrada existe. Depois faça um critério por vez: teste vermelho, menor código que o
+deixa verde, próximo. Escrever todos de uma vez também vale, desde que cada um falhe pelo próprio
+motivo.
+
+**Cuidado com o 404 que passa sozinho.** Antes de a rota existir, o servidor responde 404 a tudo.
+Um teste como "pedido inexistente devolve 404" fica verde sem nenhuma implementação, e um
+"não pode acessar" que aceita 404 também. O mesmo vale para qualquer teste de ausência ("não
+grava", "não envia", "lista vazia"). Para ele provar algo:
+- combine com uma asserção positiva **no mesmo teste**: crie o recurso, confirme o 200 na mesma
+  rota e só então peça o ID inexistente; ou
+- verifique o que só a rota real devolve, como o código de erro de domínio
+  (`order_not_found`), não apenas o status.
+
+A falha que conta como vermelho é um **erro de asserção num cenário positivo** (ex.:
+`AssertionError: 404 !== 201`). `TypeError`, erro de import e conexão recusada não contam. Se um
+teste negativo só pode ficar vermelho depois que a rota existir, diga isso na evidência e confirme
+que ele falha com a validação desligada.
+
+### Quando o teste vermelho é que está errado
+
+Durante a implementação você pode descobrir que o próprio teste novo tem defeito: valor esperado
+calculado errado, fixture inválida, ou caso que não existe no transporte (o cliente HTTP recusa o
+header antes de enviar; um corpo em `GET` que nunca chega). Corrigi-lo no commit verde, ou remover
+o caso impossível, é permitido com estas condições:
+
+- **A fonte do valor certo é o card, o PRD ou a especificação**, nunca a saída do código que você
+  acabou de escrever.
+- **Não afrouxa a asserção.** Trocar igualdade por "contém", exato por aproximado, um status por
+  uma lista de status ou apagar o caso difícil é afrouxar.
+- O teste corrigido ainda **falha sem a implementação**. Confirme desfazendo por um instante a
+  linha que o deixa verde, ou rodando-o num worktree do commit vermelho.
+- Caso removido por ser impossível no cliente: antes, veja se é possível por socket bruto. Se for,
+  é um ataque para o `attack-local`, não um caso impossível.
+- **Fica registrado nas evidências do PR** (passo 11): qual teste, o que estava errado, de onde
+  vem o valor certo.
+
+Se o erro está no critério do card, e não no teste, é **B1**.
+
 ## Passo 6: implementar
 
 - A menor mudança que deixa os testes verdes e cumpre o card. Siga as regras e os
   arquivos-modelo das âncoras.
 - **Instrumente** conforme o `observability.md`.
 - Feature flag se o card pede, com o mecanismo de flags que o projeto já usa.
+- Cumpra à risca os "Contratos compartilhados entre cards" da seção 2, se houver: outro card
+  conta com eles. Se precisar mudar um, atualize os cards consumidores (`tracker.comment`) e
+  registre no PR.
 - Nada fora da seção 2 do card. Achou outro problema? Anote para o PR e para um card
   sugerido, mas não corrija agora.
 
@@ -107,16 +150,36 @@ não conta como tentativa nova.
 
 Nunca, para ficar verde: pular ou desabilitar teste, afrouxar lint, adicionar supressões, ou
 alterar teste existente para casar com comportamento errado. Se um teste existente está de
-fato errado diante do card, corrija-o e explique no PR.
+fato errado diante do card, corrija-o e explique no PR. Para os testes novos deste card, vale
+"Quando o teste vermelho é que está errado" (passo 5).
 
 ## Passo 8: orçamento de diff
+
+**Qual teto vale.** `diff_budget_lines` (`repo.md`) é o teto do repositório, e o card pode
+trazer o seu na seção 5:
+
+| Situação | Teto efetivo |
+| :--- | :--- |
+| Card sem teto, ou igual ao do repo | o do repo |
+| Card com teto **menor** | o do card |
+| Card com teto **maior** | o do repo, salvo autorização humana registrada no card (quem e quando) |
+
+`diff_overshoot_pct` se aplica sobre o teto efetivo. Diga no PR qual teto usou quando os dois
+divergem.
+
+**O que conta.** Produção e testes são medidos em separado. Os testes contam para o orçamento,
+a menos que `diff_budget_count_tests: false` no `repo.md` (use `--exclude-tests`). Sem a chave,
+contam.
 
 Com bash disponível:
 
 ```bash
 bash <dir-desta-skill>/scripts/diff-budget.sh --base <remote>/<default_branch> \
-  --budget <diff_budget_lines> --exclude '<glob>' ...   # um --exclude por item de diff_budget_exclude
+  --budget <teto efetivo> --exclude '<glob>' ...   # um --exclude por item de diff_budget_exclude
 ```
+
+Se os testes do projeto não seguem os nomes comuns, acrescente `--test-glob '<glob>'`
+(`--help` lista os padrões reconhecidos).
 
 Sem bash, aplique o mesmo algoritmo:
 1. `git merge-base <remote>/<default_branch> HEAD`.
@@ -125,10 +188,27 @@ Sem bash, aplique o mesmo algoritmo:
 3. Some as linhas dos arquivos novos não rastreados (`git ls-files --others
    --exclude-standard`).
 4. Descarte arquivos que casam com `diff_budget_exclude`, e também os binários.
-5. Compare o total com `diff_budget_lines`.
+5. Separe as regressões adversariais (abaixo), que são isentas, e some o resto em dois
+   subtotais: produção e testes.
+6. Compare com o teto efetivo: produção + testes, ou só produção se
+   `diff_budget_count_tests: false`.
+
+**Regressões do `attack-local` são isentas.** Um teste que nasceu de um ataque, sobretudo depois
+de `attack:survived`, é obrigatório, e o autor não escolhe o tamanho dele. Ele fica num arquivo
+próprio com `attack` no nome (`*.attack.test.*`, `*_attack_test.*` ou equivalente da stack; para
+outro padrão, `--attack-glob`) e não entra na conta. Limites da isenção:
+- a correção em código de produção conta normalmente;
+- só entra ali teste com ID de ataque (`A-3`) no nome ou em comentário. Os testes da seção 4 do
+  card nunca vão para esses arquivos;
+- o PR informa o total isento.
+
+**Não compacte para caber.** É proibido apagar linhas em branco, juntar instruções numa linha,
+encurtar nomes, remover comentários úteis ou contornar o formatter para reduzir a contagem.
+Isso piora a leitura, que é justamente o que o orçamento protege. Só reduz de verdade tirar
+escopo, duplicação ou código desnecessário.
 
 Decisão:
-- Dentro do orçamento: siga.
+- Dentro do teto: siga.
 - Acima, até `diff_overshoot_pct`: siga, com justificativa no PR.
 - Acima disso: primeiro enxugue (mudança fora do escopo, refactor que pode virar card
   próprio). Continuou acima, é **B5**. No park, proponha a divisão em cards.
@@ -149,26 +229,34 @@ Releia o diff inteiro (`git diff <merge-base>`) como revisor:
 | média | Rode se o diff toca entrada externa, authz, dinheiro/quantidades, concorrência ou parsing |
 | baixa | Pule |
 
+O ataque roda num worktree separado, que só vê o que está commitado: faça antes o commit local da
+implementação (sem push).
+
 Para rodar `attack-local`: invoque a skill pelo nome, se o agente suporta. Senão, leia
 `<skills_dir>/attack-local/SKILL.md` e siga-o. Se houver contexto isolado (subagente),
 prefira-o. `SURVIVED` dentro da mudança volta para o passo 6, e a correção conta para o B4.
-Os testes de regressão que o ataque mantiver entram no diff e contam para o orçamento.
+Os testes de regressão que o ataque mantiver entram no diff, mas são isentos do orçamento
+(passo 8). Depois de uma correção, meça de novo: a parte de produção conta.
 
 ## Passo 11: commit, push e PR
 
 1. Commits na convenção de `repo.md` (`commit_convention`, `commit_example`), no idioma
    `commits`.
 2. `git push -u <remote> <branch>`.
-3. Corpo do PR no idioma `docs`: o template de `pr_template`, preenchido. Sem template, use
-   estes blocos:
-   - card e PRD (links);
-   - o que mudou e por quê (3–6 linhas);
-   - evidência de teste: comando + falha antes (passo 5) e verde depois (passo 7);
-   - ataque local: resumo dos veredictos, ou "não aplicável (criticidade baixa)";
-   - tamanho: total do passo 8, mais a justificativa se houve estouro;
-   - riscos e rollback;
-   - fora de escopo e cards sugeridos.
-4. `host.pr.create`: base = `default_branch`, título = `pr_title_pattern`, labels =
+3. Corpo do PR no idioma `docs`. Leia `references/pr-template.md` antes de escrever: ele traz o
+   modelo padrão e como preencher cada bloco. Em resumo:
+   - o template de `pr_template` é seguido como está, sem criar nem tirar seções; com `none`, use o
+     modelo padrão;
+   - a descrição tem quatro blocos: **o que mudou**, **por que mudou**, **como testar** (no produto
+     rodando, não a suíte) e **o que pode quebrar** (inclui o que observar após o deploy e como
+     reverter);
+   - as evidências são obrigatórias: falha antes e verde depois, testes corrigidos no caminho,
+     tamanho do passo 8 (com justificativa se houve estouro) e relatório do `attack-local`. Se o
+     template do time não tem lugar para elas, vão em comentário;
+   - nada inventado: link, passo ou conta que você não conhece vira TODO e aparece no resumo final.
+4. Se a branch já tem PR aberto (`host.pr.search`), atualize-o em vez de criar outro. Senão,
+   `host.pr.create`: base = `default_branch`, título = `pr_title_pattern` com `{title}` curto, no
+   imperativo e específico (diz o que mudou, não "ajustes" ou "correções"), labels =
    `pr_labels` (+ `risk:high` se a criticidade é alta), reviewers de `review.md`, draft se
    `draft_first`.
 5. `tracker.move` → `in_review` e `tracker.comment` com o link do PR. `notify.send`
@@ -223,7 +311,7 @@ Uma das duas saídas, nunca um meio-termo:
 
 - **PR aberto:** testes escritos antes e com falha registrada; validação completa verde;
   diff dentro do orçamento (ou estouro justificado); ataque feito quando exigido; PR com
-  corpo completo e labels; card em `in_review` com o link; `watch-pr` encadeado ou instrução
-  de retomada dada.
+  os quatro blocos da descrição, evidências e labels; card em `in_review` com o link;
+  `watch-pr` encadeado ou instrução de retomada dada.
 - **Park:** os 6 passos do protocolo cumpridos, working tree limpo, trava liberada e "Para
   destravar" específico.

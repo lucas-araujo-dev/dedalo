@@ -9,8 +9,9 @@ do módulo, no idioma `docs`. IDs e chaves do frontmatter não se traduzem.
 ```markdown
 ---
 scope: repo                 # ou o caminho do módulo, ex.: engines/payments
+origin: code                # code: extraídas do código | greenfield: extraídas do PRD e do ADR
 criticality: alta           # alta | média | baixa
-criticality_reason: Calcula e liquida pagamentos (gateway em lib/gateway/client.rb:12)
+criticality_reason: 'Calcula e liquida pagamentos (gateway em lib/gateway/client.rb:12)'
 updated: 2026-12-21
 overrides: []               # IDs da raiz que este arquivo sobrescreve
 ---
@@ -39,6 +40,42 @@ overrides: []               # IDs da raiz que este arquivo sobrescreve
 | R-ARQ-001 | `app/controllers/legacy/report_controller.rb:30-90` | Não corrigir fora de card próprio |
 ```
 
+Arquivo sem `origin` equivale a `origin: code`.
+
+## Variante greenfield
+
+Para repo ou módulo ainda sem código. O corpo segue o mesmo template, com três diferenças: a
+evidência aponta para seções de documentos, não existe "Violações conhecidas" e um aviso no topo
+diz que a revisão está pendente.
+
+```markdown
+---
+scope: repo
+origin: greenfield          # sem código para medir; regras vêm do PRD e do ADR
+review_after: '#2'          # card de fundação (C1); depois do merge, rode write-rules de novo
+criticality: alta
+criticality_reason: 'Controla vagas limitadas sob concorrência (docs/product/reservas.md#rf-2)'
+updated: 2026-12-21
+overrides: []
+---
+
+# Regras — repo
+
+> **Greenfield.** Regras derivadas do PRD e do ADR 0001; ainda não há código que as comprove.
+> Revisar depois do merge de #2.
+
+## Dados
+
+### R-DAD-001 — Escritas que dependem de leitura prévia usam `BEGIN IMMEDIATE`
+- **Nível:** MUST
+- **Por quê:** a última vaga nunca pode ser concedida duas vezes.
+- **Verificação:** revisão — toda função que lê e depois grava abre a transação com `BEGIN IMMEDIATE`.
+- **Evidência:** `docs/product/reservas.md#rf-2`, `docs/adr/0001-reservas.md § Decisão`
+```
+
+Cite a seção (`#rf-2`, `§ Decisão`), não a linha: PRD e ADR mudam de linha a cada revisão, e a
+seção continua válida.
+
 ## Como escrever uma boa regra
 
 Uma regra boa é **imperativa, única e checável**: um agente sabe se cumpriu sem precisar
@@ -55,6 +92,7 @@ interpretar intenção.
 
 1. **Comando** que falha quando a regra é violada: `git grep -n 'Net::HTTP' -- app/ lib/ ':!lib/gateway/'` → vazio.
    Prefira `git grep` ou os comandos do projeto: eles existem em qualquer máquina do time.
+   "Vazio" no `git grep` vem com exit code 1. Isso é regra cumprida, não erro do comando.
 2. **Teste** existente que a cobre: `spec/architecture/layers_spec.rb`.
 3. **Linter/config**: `ver .rubocop.yml: Rails/SkipsModelValidations`.
 4. **Revisão**: o que olhar no diff, em uma frase concreta.

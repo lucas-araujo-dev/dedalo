@@ -1,6 +1,6 @@
 ---
 name: write-rules
-description: 'Lê o código existente, no repo inteiro ou num módulo, para extrair os padrões que o time realmente segue e grava regras imperativas e verificáveis em instructions.md (da raiz e/ou do módulo), incluindo a criticidade do domínio. Cada regra tem nível MUST/SHOULD, comando ou método de verificação e evidência file:line. Use quando pedirem para documentar convenções, padrões ou regras de código, "criar o instructions.md", "o que o agente precisa seguir neste módulo", ao fazer onboarding de um módulo para os agentes, ou quando o review aponta repetidamente o mesmo problema e vale virar regra.'
+description: 'Lê o código existente, no repo inteiro ou num módulo, para extrair os padrões que o time realmente segue e grava regras imperativas e verificáveis em instructions.md (da raiz e/ou do módulo), incluindo a criticidade do domínio. Cada regra tem nível MUST/SHOULD, comando ou método de verificação e evidência file:line. Em repo novo, sem código, extrai as regras do PRD e do ADR (origin greenfield). Use quando pedirem para documentar convenções, padrões ou regras de código, "criar o instructions.md", "o que o agente precisa seguir neste módulo", ao fazer onboarding de um módulo para os agentes, ou quando o review aponta repetidamente o mesmo problema e vale virar regra.'
 compatibility: 'Agnóstica a modelo, agente, linguagem e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git. Funciona sem docs/agents/, usando o idioma do usuário.'
 metadata:
   framework: dedalo
@@ -14,6 +14,9 @@ Agentes seguem o que está escrito, e o `run-card` e o `watch-pr` só conseguem 
 descrevem o que o código *já faz bem*, não boas práticas genéricas. Uma regra aspiracional
 que o próprio código viola em todo lugar só gera ruído e faz o agente "consertar" código
 legado fora do escopo.
+
+Em projeto novo ainda não há código para medir. Nesse caso, e só nele, as regras vêm do que o
+time já decidiu por escrito: ver [Modo greenfield](#modo-greenfield).
 
 ## Escopo e precedência
 
@@ -33,6 +36,35 @@ eles, funcione assim mesmo, no idioma do usuário.
 A skill vale para qualquer linguagem e paradigma. Os temas abaixo se aplicam a qualquer
 código, e os exemplos de nomes de arquivos são só ilustrações. Se o repo mistura linguagens,
 trate cada uma como um módulo à parte quando os padrões forem diferentes.
+
+## Modo greenfield
+
+Use quando o escopo ainda **não tem código de produção** (repo recém-criado ou módulo novo só
+com scaffolding). Se já existe código, mesmo pouco, siga o fluxo normal nas partes que ele
+cobre.
+
+**Ordem em projeto novo:** `shape-product` → `plan-cards` (que registra o ADR) → `write-rules`.
+Não rode em paralelo com o `plan-cards`: as regras precisam citar o ADR como ele foi aprovado,
+e as duas skills decidindo a mesma coisa ao mesmo tempo acabam divergindo. Sem PRD ou sem ADR
+aprovado, pare e diga qual dos dois falta.
+
+O que muda em cada passo:
+
+| Passo | No modo greenfield |
+| :--- | :--- |
+| 1. Amostrar | Leia os PRDs (`docs/product/*.md`) e os ADRs (`docs/adr/*.md`, ou o `adr_dir` do `workflow.md`), além de `docs/agents/` e dos manifestos |
+| 2. Medir | Não há conformidade a contar. Só vira regra o que o documento **afirma como decisão**: RF/RNF, restrição do stakeholder, decisão de ADR. Hipótese, Open question e alternativa descartada não viram regra. Boa prática que nenhum documento cita vai para "propostas" |
+| 3. Criticidade | Justifique com a seção do PRD (dinheiro, dados pessoais, concorrência...) |
+| 4. Propor | Na tabela, troque a conformidade pela origem (`RNF-1`, `ADR 0001 § Decisão`) |
+| 5. Gravar | `origin: greenfield` e `review_after: <id do card de fundação>` no frontmatter. A evidência aponta para a **seção** do documento: `docs/product/<slug>.md#rf-3`, `docs/adr/0001-<slug>.md § Decisão`. Omita "Violações conhecidas" |
+| 6. Validar | O comando sai vazio porque não há código, e isso não prova que ele funciona. Teste-o também contra um exemplo que viola a regra, num arquivo temporário fora do repo (`git grep --no-index -nE '<padrão>' <arquivo>`): ele precisa achar |
+
+PRD e ADR em conflito: não escolha. Leve como pergunta.
+
+**Revisão depois do C1.** Regra de documento é intenção; o código do primeiro card de fundação
+é a primeira evidência real. Quando ele for mergeado, rode `write-rules` de novo: troque as
+âncoras de documento por `file:line`, corrija o que a implementação mostrou ser diferente (com o
+time), mude para `origin: code` e remova `review_after`.
 
 ## Passo 1: amostrar o código
 
@@ -60,6 +92,12 @@ Observe:
 | Proibições | Dependências, APIs ou padrões que o código evita deliberadamente |
 
 ## Passo 2: medir a evidência
+
+`git grep` sai com código **1 quando não acha nada**. É um resultado normal (zero ocorrências),
+não uma falha: não refaça o comando nem o descarte por isso. Erro de verdade é código maior que
+1 (ex.: 128, regex inválida). Num script com `set -e`, trate o 1 explicitamente
+(`git grep ... || [ $? -eq 1 ]`). `git grep` só vê arquivos rastreados; para incluir os ainda
+não adicionados, use `--untracked`.
 
 Para cada padrão candidato, conte conformidades e violações com busca (`git grep`, a busca
 do agente, ou uma ferramenta de AST que o projeto já tenha) e anote 2–3 âncoras `file:line`.
@@ -107,7 +145,7 @@ Aceite cortes e edições. Só então grave.
 Formato em `references/rule-format.md`. Leia o arquivo antes de escrever a primeira regra.
 Em resumo:
 
-- frontmatter com `scope`, `criticality`, `criticality_reason`, `updated`;
+- frontmatter com `scope`, `origin`, `criticality`, `criticality_reason`, `updated`;
 - regras com ID estável (`R-<ÁREA>-<NNN>`), no imperativo, uma ideia por regra;
 - cada regra com **Verificação** (comando, grep, teste ou "revisão: <o que olhar>") e
   **Evidência** (âncoras);
@@ -120,8 +158,8 @@ removidas como `~~R-X-003~~ (removida em <data>: motivo)` em vez de reaproveitar
 
 ## Passo 6: validar as verificações
 
-Rode cada comando de verificação uma vez. Ele precisa executar sem erro e o resultado tem
-que bater com o que você mediu, ou seja, só as violações conhecidas aparecem. Corrija o
+Rode cada comando de verificação uma vez. Ele precisa executar sem erro (no `git grep`, 0 ou 1)
+e o resultado tem que bater com o que você mediu, ou seja, só as violações conhecidas aparecem. Corrija o
 comando ou rebaixe para "revisão" se não for confiável.
 
 Os comandos de verificação têm que rodar em qualquer máquina do time e com qualquer agente.
@@ -144,5 +182,7 @@ declaradas no repo. Não use ferramentas que só existem na sua sessão.
 - [ ] Nenhuma regra contradiz o código majoritário; padrões divididos foram decididos pelo
       time ou ficaram de fora.
 - [ ] A criticidade foi confirmada pelo usuário e gravada no frontmatter.
-- [ ] As violações conhecidas estão listadas.
+- [ ] As violações conhecidas estão listadas (não se aplica a `origin: greenfield`).
+- [ ] Em greenfield: toda evidência aponta para uma seção existente do PRD ou do ADR aprovado, e
+      `review_after` aponta para o card de fundação.
 - [ ] As regras foram aprovadas antes de gravar.
