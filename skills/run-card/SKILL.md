@@ -124,7 +124,8 @@ o caso impossível, é permitido com estas condições:
   linha que o deixa verde, ou rodando-o num worktree do commit vermelho.
 - Caso removido por ser impossível no cliente: antes, veja se é possível por socket bruto. Se for,
   é um ataque para o `attack-local`, não um caso impossível.
-- **Fica registrado no corpo do PR:** qual teste, o que estava errado, de onde vem o valor certo.
+- **Fica registrado nas evidências do PR** (passo 11): qual teste, o que estava errado, de onde
+  vem o valor certo.
 
 Se o erro está no critério do card, e não no teste, é **B1**.
 
@@ -242,20 +243,20 @@ Os testes de regressão que o ataque mantiver entram no diff, mas são isentos d
 1. Commits na convenção de `repo.md` (`commit_convention`, `commit_example`), no idioma
    `commits`.
 2. `git push -u <remote> <branch>`.
-3. Corpo do PR no idioma `docs`: o template de `pr_template`, preenchido. Sem template, use
-   estes blocos:
-   - card e PRD (links);
-   - o que mudou e por quê (3–6 linhas);
-   - evidência de teste: comando + falha antes (passo 5) e verde depois (passo 7);
-   - testes corrigidos entre o vermelho e o verde: qual, por quê e a fonte do valor certo (omita se
-     não houve);
-   - ataque local: o relatório do `attack-local`, com o marcador e o `head_sha`, ou "não
-     aplicável (criticidade baixa)";
-   - tamanho: produção, testes e regressões isentas do passo 8, mais a justificativa se houve
-     estouro;
-   - riscos e rollback;
-   - fora de escopo e cards sugeridos.
-4. `host.pr.create`: base = `default_branch`, título = `pr_title_pattern`, labels =
+3. Corpo do PR no idioma `docs`. Leia `references/pr-template.md` antes de escrever: ele traz o
+   modelo padrão e como preencher cada bloco. Em resumo:
+   - o template de `pr_template` é seguido como está, sem criar nem tirar seções; com `none`, use o
+     modelo padrão;
+   - a descrição tem quatro blocos: **o que mudou**, **por que mudou**, **como testar** (no produto
+     rodando, não a suíte) e **o que pode quebrar** (inclui o que observar após o deploy e como
+     reverter);
+   - as evidências são obrigatórias: falha antes e verde depois, testes corrigidos no caminho,
+     tamanho do passo 8 (com justificativa se houve estouro) e relatório do `attack-local`. Se o
+     template do time não tem lugar para elas, vão em comentário;
+   - nada inventado: link, passo ou conta que você não conhece vira TODO e aparece no resumo final.
+4. Se a branch já tem PR aberto (`host.pr.search`), atualize-o em vez de criar outro. Senão,
+   `host.pr.create`: base = `default_branch`, título = `pr_title_pattern` com `{title}` curto, no
+   imperativo e específico (diz o que mudou, não "ajustes" ou "correções"), labels =
    `pr_labels` (+ `risk:high` se a criticidade é alta), reviewers de `review.md`, draft se
    `draft_first`.
 5. `tracker.move` → `in_review` e `tracker.comment` com o link do PR. `notify.send`
@@ -310,7 +311,7 @@ Uma das duas saídas, nunca um meio-termo:
 
 - **PR aberto:** testes escritos antes e com falha registrada; validação completa verde;
   diff dentro do orçamento (ou estouro justificado); ataque feito quando exigido; PR com
-  corpo completo e labels; card em `in_review` com o link; `watch-pr` encadeado ou instrução
-  de retomada dada.
+  os quatro blocos da descrição, evidências e labels; card em `in_review` com o link;
+  `watch-pr` encadeado ou instrução de retomada dada.
 - **Park:** os 6 passos do protocolo cumpridos, working tree limpo, trava liberada e "Para
   destravar" específico.

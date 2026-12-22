@@ -230,4 +230,5 @@ mudança duvidosa. Os sete bloqueios:
 As skills usam marcadores de texto para serem idempotentes (rodar de novo não duplica):
 `[dedalo:card v1]`, `[dedalo:lock]`, `[dedalo:unlock]`, `[dedalo:park]`,
 `<!-- dedalo:reply-to=<comment-id> -->` (respostas em PR), `<!-- dedalo:attack-report -->`
-(relatório de ataque; traz abaixo do título a linha `head_sha:` com o commit atacado).
+(relatório de ataque; traz abaixo do título a linha `head_sha:` com o commit atacado),
+`<!-- dedalo:evidence -->` (evidências do PR, quando o template do time não tem seção para elas).

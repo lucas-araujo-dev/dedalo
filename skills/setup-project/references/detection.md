@@ -41,7 +41,11 @@ estado é label (`status:*`, nomes em § 6), com `done` = card fechado.
 - Estratégia de merge: commits de merge na branch padrão vs. assuntos com `(#123)`
   (squash), ou as configurações do host, quando legíveis.
 - Template de PR: procure `*pull_request_template*`, `*merge_request_templates*`,
-  `PULL_REQUEST_TEMPLATE*` em qualquer pasta de configuração do host.
+  `PULL_REQUEST_TEMPLATE*` em qualquer pasta de configuração do host. Sem um no repo, veja se há
+  padrão da organização (no GitHub, o repositório `<org>/.github`: `gh api
+  repos/<org>/.github/contents/PULL_REQUEST_TEMPLATE.md`, ou o mesmo arquivo em `.github/` e
+  `docs/`; no GitLab, o template do grupo). Nenhum dos dois: `none`, e o `run-card` usa o modelo
+  padrão dele. Não crie um template no repo sem o time pedir.
 
 ## 3. Review
 

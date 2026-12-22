@@ -5,7 +5,7 @@ default_branch: {{main}}
 branch_pattern: '{type}/{card}-{slug}'          # default; type = feat|fix|chore|refactor|test
 commit_convention: {{conventional | ticket-prefix | free}}
 commit_example: '{{exemplo real tirado do histórico}}'
-pr_template: {{caminho do template de PR/MR | none}}
+pr_template: {{caminho no repo, URL do padrão da organização, ou none}}   # none: modelo padrão do run-card
 pr_title_pattern: '[{card}] {title}'            # default
 pr_labels: [agent:pr]
 draft_first: {{false}}           # abrir PR como draft até o watch-pr confirmar CI verde

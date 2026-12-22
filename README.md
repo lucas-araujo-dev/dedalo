@@ -169,7 +169,7 @@ skills/
   write-rules/     SKILL.md · references/rule-format.md
   shape-product/   SKILL.md · references/prd-template.md
   plan-cards/      SKILL.md · references/slicing.md
-  run-card/        SKILL.md · scripts/diff-budget.sh
+  run-card/        SKILL.md · references/pr-template.md · scripts/diff-budget.sh
   attack-local/    SKILL.md · references/attack-catalog.md
   watch-pr/        SKILL.md · scripts/github-pr-snapshot.sh (adaptador opcional)
 bin/dedalo.js     CLI do pacote npm (zero dependências, Node ≥ 18)

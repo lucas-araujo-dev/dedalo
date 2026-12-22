@@ -200,8 +200,9 @@ defeitos distintos esconde trabalho.
 
 ## Relatório
 
-Antes de o PR existir, vai na seção de ataque do corpo do PR. Com o PR aberto, vai como comentário
-(`host.pr.comment`), que prevalece sobre o corpo. O marcador é
+Antes de o PR existir, vai na seção de ataque do corpo do PR; se o template do time não tem essa
+seção, o `run-card` o publica como comentário logo depois de abrir o PR. Com o PR aberto, vai como
+comentário (`host.pr.comment`), que prevalece sobre o corpo. O marcador é
 `<!-- dedalo:attack-report -->` nos dois casos, sozinho numa linha logo antes do título e sem
 alteração. Atualize esse comentário em vez de criar outro. O texto vai no idioma `docs`; IDs,
 veredictos e a chave `head_sha` não se traduzem.
