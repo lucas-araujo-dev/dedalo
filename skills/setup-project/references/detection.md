@@ -118,10 +118,10 @@ canônico).
 `skills_dir` diz onde qualquer agente encontra os `SKILL.md`. Opções:
 - **No repo, `.agents/skills/`** (recomendado): é o diretório de projeto lido pela maioria
   dos agentes (Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode e outros). O Claude Code
-  lê `.claude/skills/` (instale nos dois com `npx kalibr install --agent all`). Versionado e
+  lê `.claude/skills/` (instale nos dois com `npx @kalibr/cli install --agent all`). Versionado e
   igual para todos. Funciona até com agentes sem suporte nativo a skills, que leem o
   `SKILL.md` pelo caminho indicado no `AGENTS.md`.
 - **No agente de cada pessoa** (`~/.agents/skills/`, `~/.claude/skills/`): o repo fica mais
-  limpo, mas cada pessoa precisa instalar (`npx kalibr install -g`).
-- **Como dependência npm** (`npm i -D kalibr` + `npx skills sync`): as skills acompanham a
+  limpo, mas cada pessoa precisa instalar (`npx @kalibr/cli install -g`).
+- **Como dependência npm** (`npm i -D @kalibr/cli` + `npx skills sync`): as skills acompanham a
   versão do pacote no `package.json` do projeto.

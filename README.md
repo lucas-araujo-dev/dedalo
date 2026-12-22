@@ -72,20 +72,23 @@ repositório **git**.
 ### Com npm (recomendado)
 
 ```bash
-npx kalibr install                 # .agents/skills/ do projeto atual
-npx kalibr install --agent all     # também em .claude/skills/ (Claude Code)
-npx kalibr install -g              # só para você (~/.agents/skills/)
+npx @kalibr/cli install                 # .agents/skills/ do projeto atual
+npx @kalibr/cli install --agent all     # também em .claude/skills/ (Claude Code)
+npx @kalibr/cli install -g              # só para você (~/.agents/skills/)
 ```
+
+Com o pacote instalado (`npm i -D @kalibr/cli` ou `npm i -g @kalibr/cli`), o comando fica
+curto: `kalibr install`, `kalibr update`, `kalibr list`.
 
 `.agents/skills/` é o diretório lido por Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode,
 Amp, Goose, Windsurf, Zed e dezenas de outros agentes. O Claude Code lê `.claude/skills/`.
 
 | Comando | O que faz |
 | :--- | :--- |
-| `npx kalibr install [--agent agents\|claude\|all] [-g] [--dir <p>] [--only a,b] [--link] [--dry-run]` | Instala. Não sobrescreve nada que já exista |
-| `npx kalibr update` | Atualiza só as skills do kaliBR já instaladas |
-| `npx kalibr list` | Mostra o que está instalado e se está desatualizado |
-| `npx kalibr uninstall --yes` | Remove só as skills do kaliBR (sem `--yes`, mostra o plano) |
+| `npx @kalibr/cli install [--agent agents\|claude\|all] [-g] [--dir <p>] [--only a,b] [--link] [--dry-run]` | Instala. Não sobrescreve nada que já exista |
+| `npx @kalibr/cli update` | Atualiza só as skills do kaliBR já instaladas |
+| `npx @kalibr/cli list` | Mostra o que está instalado e se está desatualizado |
+| `npx @kalibr/cli uninstall --yes` | Remove só as skills do kaliBR (sem `--yes`, mostra o plano) |
 
 O instalador nunca toca numa skill de mesmo nome que não seja do kaliBR (ele reconhece as
 suas pelo `metadata.framework`), e nunca mexe em `docs/agents/` nem em `instructions.md`.
@@ -96,7 +99,7 @@ Pelo ecossistema aberto de Agent Skills ([`skills`](https://www.npmjs.com/packag
 que descobre skills dentro de pacotes npm:
 
 ```bash
-npm i -D kalibr skills
+npm i -D @kalibr/cli skills
 npx skills sync -y          # liga as skills em .agents/skills/ e nos agentes detectados
 ```
 

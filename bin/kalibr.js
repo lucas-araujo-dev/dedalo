@@ -9,6 +9,7 @@ const path = require('path');
 const PKG_ROOT = path.resolve(__dirname, '..');
 const SKILLS_SRC = path.join(PKG_ROOT, 'skills');
 const PKG = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
+const CMD = `npx ${PKG.name}`; // como rodar sem instalar (pacote com escopo)
 const MARKER = /^\s*framework:\s*['"]?kalibr['"]?\s*$/m;
 
 // Diretórios de skills por alvo. "agents" é o padrão aberto lido pela maioria dos agentes
@@ -21,11 +22,11 @@ const TARGETS = {
 const HELP = `kaliBR ${PKG.version}: Agent Skills para o ciclo de desenvolvimento
 
 Uso:
-  npx kalibr install [opções]     instala as skills (alias: add)
-  npx kalibr update [opções]      atualiza skills do kaliBR já instaladas
-  npx kalibr uninstall --yes      remove as skills do kaliBR (alias: remove)
-  npx kalibr list [opções]        mostra o que está instalado e a versão
-  npx kalibr skills               lista as skills do pacote
+  ${CMD} install [opções]     instala as skills (alias: add)
+  ${CMD} update [opções]      atualiza skills do kaliBR já instaladas
+  ${CMD} uninstall --yes      remove as skills do kaliBR (alias: remove)
+  ${CMD} list [opções]        mostra o que está instalado e a versão
+  ${CMD} skills               lista as skills do pacote
 
 Opções:
   --agent <alvo>    agents (padrão: .agents/skills, lido pela maioria dos agentes)
@@ -40,12 +41,12 @@ Opções:
   -h, --help | -v, --version
 
 Exemplos:
-  npx kalibr install                       # projeto atual, todos os agentes do padrão aberto
-  npx kalibr install --agent all           # + Claude Code
-  npx kalibr install -g --agent claude     # só para você, no Claude Code
-  npx kalibr install --dir ./tools/skills  # pasta própria (registre como skills_dir)
+  ${CMD} install                       # projeto atual, todos os agentes do padrão aberto
+  ${CMD} install --agent all           # + Claude Code
+  ${CMD} install -g --agent claude     # só para você, no Claude Code
+  ${CMD} install --dir ./tools/skills  # pasta própria (registre como skills_dir)
 
-Alternativa pelo ecossistema aberto:  npm i -D kalibr && npx skills sync -y
+Alternativa pelo ecossistema aberto:  npm i -D ${PKG.name} && npx skills sync -y
 `;
 
 function parseArgs(argv) {
@@ -78,7 +79,7 @@ function parseArgs(argv) {
 }
 
 function fail(msg) {
-  console.error(`kalibr: ${msg}\nUse "npx kalibr --help".`);
+  console.error(`kalibr: ${msg}\nUse "${CMD} --help".`);
   process.exit(1);
 }
 
@@ -149,7 +150,7 @@ function runningFromNpxCache() {
 
 function install(o, { update = false } = {}) {
   if (o.link && runningFromNpxCache()) {
-    fail('--link não funciona via npx: o cache do npx é temporário. Instale o pacote (npm i -D kalibr ou npm i -g kalibr) ou use cópia.');
+    fail(`--link não funciona via npx: o cache do npx é temporário. Instale o pacote (npm i -D ${PKG.name} ou npm i -g ${PKG.name}) ou use cópia.`);
   }
   const skills = selectedSkills(o);
   const dirs = targetDirs(o);
@@ -182,7 +183,7 @@ function install(o, { update = false } = {}) {
       console.log(`  + ${name}: ${action}${o.link ? ' (link)' : ''}${o.dryRun ? ' [dry-run]' : ''}`);
     }
   }
-  if (update && changed === 0) console.log('\nNada para atualizar. Instale primeiro com "npx kalibr install".');
+  if (update && changed === 0) console.log(`\nNada para atualizar. Instale primeiro com "${CMD} install".`);
   if (!update && changed > 0 && !o.dryRun) {
     const rel = dirs.map((d) => path.relative(process.cwd(), d) || '.').join(', ');
     console.log(`
