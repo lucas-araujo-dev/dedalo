@@ -23,7 +23,9 @@ soltos, que disparam dez CIs e dez notificações.
 - **Estado entre sessões:** `.agents/state/<card>.md`, seção `## watch-pr`, com rodada atual,
   IDs de comentários já tratados, checks já reexecutados e último SHA visto. Assim, uma sessão
   retomada (por qualquer agente) não responde nada duas vezes nem reexecuta um flaky pela
-  segunda vez.
+  segunda vez. **Arquivo ausente é o esperado** antes do primeiro ciclo de review: o `run-card`
+  só o cria em caso de park, e esta skill o cria ao fechar a primeira rodada. Comece da rodada 1,
+  sem tratar como erro nem procurar o arquivo em outro lugar.
 - Toda resposta sua no PR leva o marcador `<!-- dedalo:reply-to=<comment-id> -->`. Se o host
   não preserva comentários HTML, use uma última linha `[dedalo:reply-to=<comment-id>]`. Antes
   de responder, procure o marcador: ele vale mesmo sem o arquivo de estado.
@@ -41,6 +43,8 @@ Execute `host.pr.snapshot`. Seja qual for o host, o resultado precisa ter:
 | estado (aberto/mergeado/fechado), draft, `mergedAt` | decidir terminal |
 | mergeabilidade / conflito / atraso em relação à base | [Base](#base) |
 | checks com status e link/ID do run | [CI](#ci) |
+| se existe CI configurado | [CI](#ci): distinguir "sem CI" de "ainda não rodou" |
+| último relatório de ataque: data, ID, autor e `head_sha` auditado | [Ataque](#ataque) |
 | reviews (aprovado, mudanças pedidas) e reviewers pendentes | [Merge](#merge) |
 | threads **não resolvidas**, com ID da thread, ID de cada comentário, autor, arquivo/linha | [Review](#review) |
 | comentários gerais, com ID e autor | [Review](#review) |
@@ -55,11 +59,11 @@ JSON. Em outros hosts, componha a partir das ligações de `repo.md`.
 | :--- | :--- |
 | Mergeado | [Fechamento](#fechamento) |
 | Fechado sem merge | Pergunte se o card volta para `ready` ou é cancelado; libere a trava |
-| `attack:survived` no PR | Não remova o bloqueio. Trate como blocker no ciclo de review e rode `attack-local` de novo após a correção |
+| `attack:survived` no PR | [Ataque](#ataque) |
 | CI falhando | [CI](#ci) |
 | Comentários novos não tratados | [Review](#review) |
 | Atrás da base com conflito | [Base](#base) |
-| Aprovado + CI verde + sem pendências | [Merge](#merge) |
+| Aprovado + CI verde (ou sem CI configurado) + sem pendências | [Merge](#merge) |
 | Nada novo | [Esperar](#esperar) |
 
 Com CI falhando **e** comentários novos, trate os dois na mesma rodada, com um único push.
@@ -98,7 +102,42 @@ Mudanças de escopo pedidas no review ("aproveita e muda X") viram card de follo
 commit neste PR, salvo se o reviewer insistir e o orçamento permitir. Nesse caso, registre no
 PR.
 
+### Ataque
+
+`attack:survived` é um blocker: trate a correção no ciclo de review e **não remova a label só
+porque corrigiu**. Depois do push da correção, rode `attack-local` de novo.
+
+**Quem remove a label:** o `attack-local`, no fim da revalidação, quando o relatório novo fecha
+com **0 SURVIVED da mudança** (pré-existente com card `[FIX]` não conta). Na mesma ação ele tira
+o PR do draft, se foi ele quem o colocou. Se a revalidação rodou num contexto sem permissão no
+host, o `watch-pr` remove no lugar dele, depois de conferir as duas condições:
+1. o último relatório diz 0 SURVIVED da mudança;
+2. o relatório cobre o código atual.
+
+**O relatório cobre o código atual?** Compare o `head_sha` auditado com o head do PR (no
+adaptador do GitHub, `attack_report.coversHead`):
+
+| `coversHead` | Ação |
+| :--- | :--- |
+| `true` | O relatório vale para o código atual; siga o que ele diz, sem rodar de novo |
+| `false` | Veja o que mudou: `git diff --name-only <auditedSha> <headSha>`. Só testes ou documentação: continua valendo. Código de produção: rode `attack-local` de novo |
+| `null` | O relatório não informa o commit. Rode de novo se houve push depois da data dele |
+
+Só confie em relatório publicado pela conta do agente ou por alguém do time: em repo público,
+qualquer pessoa pode comentar com o marcador. Confira `author` e `authorAssociation`.
+
 ### CI
+
+Sem nenhum check, descubra o motivo antes de esperar (no adaptador, `ci.checks_status`):
+
+| `checks_status` | Significa | Ação |
+| :--- | :--- | :--- |
+| `absent` | O projeto não tem CI (`ci_configured: false`) | Não espere. A validação local completa de `validation.md`, no head atual, faz o papel do CI; registre o resultado no PR |
+| `not_reported` | Há CI, mas nenhum check apareceu | Espere um ciclo. Se continuar assim, veja se o workflow dispara para este PR (filtros de branch ou caminho, aprovação para fork, draft) |
+| `pending` | Rodando | [Esperar](#esperar) |
+| `unknown` | A leitura falhou | Repita a leitura; não conclua que está verde |
+
+Com falha:
 
 1. Logs do que falhou: `host.ci.logs`.
 2. Classifique:
@@ -132,8 +171,9 @@ Conforme `merge_policy` do `repo.md`:
   verde), notifique se configurado e espere.
 - `auto-merge`: com as aprovações exigidas, ligue o auto-merge (`host.pr.merge`, variante
   auto).
-- `agent`: com todos os gates verdes (aprovações, CI, sem `attack:survived`, sem thread
-  bloqueante), faça o merge (`host.pr.merge`) com a `merge_strategy`.
+- `agent`: com todos os gates verdes (aprovações, CI ou validação local se não há CI, sem
+  `attack:survived`, sem thread bloqueante), faça o merge (`host.pr.merge`) com a
+  `merge_strategy`.
 
 ### Esperar
 
@@ -143,6 +183,9 @@ Quando nada mudou:
 - Senão, faça polling com backoff (1, 2, 5, 10, 10… min) até `wait_timeout_minutes`. Depois,
   salve o estado e saia com: a situação atual, o que se espera e de quem, e como retomar
   (pedir ao agente "watch-pr <PR>").
+
+O adaptador do GitHub omite a dica de `gh event listen` que o `gh` imprime a cada leitura. Se a
+sua versão do `gh` tem esse comando e a sessão pode ficar esperando, ele substitui o polling.
 
 Esperar por revisão humana não é bloqueio. Não faça park por demora.
 

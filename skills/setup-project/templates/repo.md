@@ -33,7 +33,7 @@ request, merge request ou equivalente do host. `{pr}`, `{run}`, `{thread}`, `{co
 | Operação | Meio | Como |
 | :--- | :--- | :--- |
 | `host.pr.create` (título, corpo, base, labels, reviewers, draft) | {{cli/mcp/api/manual}} | {{...}} |
-| `host.pr.snapshot` (estado, mergeável, checks, reviews, threads não resolvidas com IDs, comentários gerais) | | {{...}} |
+| `host.pr.snapshot` (estado, mergeável, checks, se há CI, último relatório de ataque, reviews, threads não resolvidas com IDs, comentários gerais) | | {{...}} |
 | `host.pr.search` (PRs abertos por termo ou arquivo) | | {{...}} |
 | `host.pr.comment` (criar ou editar comentário geral) | | {{...}} |
 | `host.pr.reply` (responder numa thread de review) | | {{...}} |

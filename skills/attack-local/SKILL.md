@@ -180,7 +180,11 @@ defeitos distintos esconde trabalho.
    - No fluxo do `run-card` (antes do PR): devolva os achados. O teste que falha é o teste
      vermelho da correção.
    - Com PR aberto: `host.pr.label` (`attack:survived`), `host.pr.draft` e
-     `host.pr.comment` com o relatório. O bloqueio só sai quando o ataque vira KILLED.
+     `host.pr.comment` com o relatório.
+   - **Desbloquear é parte desta skill.** Na revalidação, com 0 SURVIVED da mudança, publique o
+     relatório com o novo `head_sha` e só então remova `attack:survived` (`host.pr.label`) e tire
+     o PR do draft (`host.pr.ready`), se foi você quem o colocou. Correção sem revalidação não
+     desbloqueia. Sem permissão no host, diga isso no resultado: o `watch-pr` remove.
 3. **SURVIVED pré-existente:** `tracker.create` de um card `[FIX]` por causa raiz, no formato de
    `workflow.md`, com a reprodução como seção 4, label `type:fix`, no estado
    `fix_cards_state` (default `backlog`, nunca `ready`), para um humano triar.
@@ -196,8 +200,9 @@ defeitos distintos esconde trabalho.
 
 ## Relatório
 
-Vai na seção de ataque do corpo do PR, ou como comentário (`host.pr.comment`) com o marcador
-`<!-- dedalo:attack-report -->`. O marcador vai nos dois casos, sozinho na primeira linha e sem
+Antes de o PR existir, vai na seção de ataque do corpo do PR. Com o PR aberto, vai como comentário
+(`host.pr.comment`), que prevalece sobre o corpo. O marcador é
+`<!-- dedalo:attack-report -->` nos dois casos, sozinho numa linha logo antes do título e sem
 alteração. Atualize esse comentário em vez de criar outro. O texto vai no idioma `docs`; IDs,
 veredictos e a chave `head_sha` não se traduzem.
 

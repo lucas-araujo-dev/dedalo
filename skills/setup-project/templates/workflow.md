@@ -104,7 +104,7 @@ O nome real de cada estado no tracker está em `tracker.md` (`states:`).
 | `agent:wip` | Card travado por um agente | run-card |
 | `agent:parked` | Execução parada; ver comentário de park | run-card / watch-pr |
 | `agent:pr` | PR aberto por agente | run-card |
-| `attack:survived` | Ataque local encontrou falha na mudança | attack-local |
+| `attack:survived` | Ataque local encontrou falha na mudança. Sai só após revalidação com 0 SURVIVED da mudança | attack-local (aplica e remove; o watch-pr remove se ele não tiver permissão) |
 | `type:fix` | Card de correção gerado por agente | attack-local / watch-pr |
 | `size:S` `size:M` `size:L` | Tamanho estimado (S ≤ 100, M ≤ 200, L ≤ orçamento) | plan-cards |
 | `risk:high` | Toca domínio de criticidade alta | plan-cards / run-card |
