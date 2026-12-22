@@ -171,4 +171,5 @@ menos que o usuário peça para commitar.
 - [ ] O bloco `dedalo` está no `AGENTS.md`, e os demais arquivos de agente existentes
       apontam para ele.
 - [ ] O relatório final lista: arquivos gravados, `TODO confirmar`, baseline e o próximo passo
-      (normalmente `write-rules` e depois `shape-product`).
+      (com código existente, `write-rules` e depois `shape-product`; em projeto novo,
+      `shape-product` → `plan-cards` → `write-rules`).

@@ -79,7 +79,9 @@ cinco seções numeradas: **1 Contexto, 2 Mudança, 3 Critérios de aceite, 4 Te
 - Critérios de aceite derivados dos CA/RF do PRD, citando o ID.
 - Seção 4 diz **quais testes** escrever, onde, seguindo qual teste existente, e o comando
   focado.
-- Criticidade = a maior entre os módulos tocados (do `instructions.md`). Alta → `risk:high`.
+- Criticidade = a maior entre os módulos tocados (do `instructions.md`). Em projeto novo, que
+  ainda não tem `instructions.md`, avalie pelo PRD com a tabela do `write-rules`, passo 3.
+  Alta → `risk:high`.
 - Dependências por referência temporária (`C1`, `C2`...) até existirem IDs reais. Garanta
   que não há ciclo.
 
@@ -111,7 +113,8 @@ Depois do "sim":
 3. Labels (`tracker.label`): `size:*`, `risk:high` quando aplicável, mais as do time.
 4. Vincule ao épico/item de produto, se houver.
 5. Atualize `cards:` no frontmatter do PRD e a seção de cobertura.
-6. Relate os IDs criados e qual card está pronto para o `run-card` primeiro.
+6. Relate os IDs criados e qual card está pronto para o `run-card` primeiro. Em projeto novo,
+   com o ADR aprovado, o próximo passo é o `write-rules`, antes do primeiro `run-card`.
 
 ## Pronto quando
 

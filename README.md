@@ -141,6 +141,11 @@ de barra também aceitam o nome direto.
 "acompanha o PR 87"                              → watch-pr
 ```
 
+**Projeto novo, ainda sem código:** `setup-project` → `shape-product` → `plan-cards` (registra o
+ADR) → `write-rules` (regras a partir do PRD e do ADR, `origin: greenfield`) → `run-card`. Depois
+do merge do primeiro card, rode `write-rules` de novo para trocar documento por evidência no
+código.
+
 ## Cobertura do workflow de engenharia
 
 | Estágio | Coberto por | Observação |

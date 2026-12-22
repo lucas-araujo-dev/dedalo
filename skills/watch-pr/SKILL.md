@@ -158,7 +158,9 @@ Depois de confirmar o merge no snapshot:
    `git switch <default_branch> && git pull && git branch -d <branch>`.
 4. Apague `.agents/state/<card>.md`.
 5. `notify.send` (`pr_merged`).
-6. Informe quais cards ficaram desbloqueados e sugira o próximo `run-card`.
+6. Informe quais cards ficaram desbloqueados e sugira o próximo `run-card`. Se algum
+   `instructions.md` tem `review_after` igual a este card, sugira antes o `write-rules`: já há
+   código para substituir as regras de documento.
 
 ## Park
 
