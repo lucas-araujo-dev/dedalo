@@ -102,9 +102,12 @@ Execução prática:
 
 ## Passo 5: saídas
 
-1. **Testes de regressão:** dos KILLED, mantenha os que cobrem algo que a suíte ainda não
-   cobria. Mova-os para o lugar e o nome normais da suíte e descarte os redundantes.
-   Eles contam para o orçamento de diff, então priorize os de maior valor.
+1. **Testes de regressão:** mantenha os dos SURVIVED corrigidos e, dos KILLED, os que cobrem
+   algo que a suíte ainda não cobria. Descarte os redundantes. Os mantidos ficam no diretório
+   normal da suíte, num arquivo próprio com `attack` no nome (`<alvo>.attack.test.<ext>`,
+   `<alvo>_attack_test.<ext>` ou o equivalente que o runner do projeto descobre), com o ID do
+   ataque no nome do teste. É por esse nome que o orçamento de diff os isenta (`run-card`,
+   passo 8). A isenção não é licença para volume: todo teste mantido vai ser revisado.
 2. **SURVIVED da mudança: bloqueia o PR.**
    - No fluxo do `run-card` (antes do PR): devolva os achados. O teste que falha é o teste
      vermelho da correção.
@@ -147,8 +150,8 @@ no idioma `docs`; IDs e veredictos não se traduzem. Exemplo ilustrativo:
 - [ ] Existe um mapa de superfície (ou o registro "sem superfície de ataque").
 - [ ] Cada ataque tem hipótese, oráculo com fonte, evidência e veredicto.
 - [ ] Nenhum ataque tocou nada além do ambiente local.
-- [ ] Os KILLED de valor viraram testes de regressão na suíte normal; os redundantes foram
-      removidos.
+- [ ] Os SURVIVED corrigidos e os KILLED de valor viraram testes de regressão, em arquivos com
+      `attack` no nome que a suíte normal executa; os redundantes foram removidos.
 - [ ] Todo SURVIVED da mudança bloqueou o PR (ou voltou ao `run-card`); todo SURVIVED
       pré-existente virou card `[FIX]` em `backlog`, sem expor detalhes sensíveis.
 - [ ] O relatório foi publicado ou atualizado com o marcador.

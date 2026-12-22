@@ -16,8 +16,9 @@ diff (`diff_budget_lines` em `repo.md`) é o limite duro. O alvo é bem abaixo d
 
 ## 2. Estimando tamanho
 
-Some, por arquivo tocado: linhas a adicionar + linhas a remover. Testes contam, lockfiles e
-gerados não (ver `diff_budget_exclude`).
+Some, por arquivo tocado: linhas a adicionar + linhas a remover. Testes contam (salvo
+`diff_budget_count_tests: false` em `repo.md`); lockfiles e gerados não (ver
+`diff_budget_exclude`).
 
 Referências grosseiras (ajuste pelo código real ao redor):
 

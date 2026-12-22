@@ -160,7 +160,8 @@ O que muda, por arquivo, com âncoras:
 ## 5. Limites
 - Fora de escopo: …
 - Riscos e rollback: …
-- Orçamento de diff: ≤ <diff_budget_lines> linhas (exclusões em repo.md)
+- Orçamento de diff: ≤ <diff_budget_lines> linhas (exclusões em repo.md; regressões do
+  attack-local isentas). Teto maior que o do repo só com autorização: <quem, quando>
 ```
 
 Tipos: `FEAT`, `FIX`, `REFACTOR`, `CHORE`, `MIGRATION`, `TEST`, `SPIKE`.

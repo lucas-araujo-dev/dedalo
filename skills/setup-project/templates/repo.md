@@ -12,7 +12,8 @@ draft_first: {{false}}           # abrir PR como draft até o watch-pr confirmar
 merge_strategy: {{squash | rebase | merge}}
 merge_policy: {{human}}          # human: só humanos mergeiam | auto-merge: agente liga o auto-merge após aprovação | agent: agente mergeia quando todos os gates passam
 delete_branch_after_merge: {{true}}
-diff_budget_lines: {{300}}       # linhas adicionadas + removidas por PR
+diff_budget_lines: {{300}}       # linhas adicionadas + removidas por PR; o card pode baixar; subir exige autorização humana
+diff_budget_count_tests: {{true}}   # false: só produção conta. Regressões do attack-local são sempre isentas
 diff_budget_exclude:             # globs: lockfiles, gerados, snapshots da stack do projeto
   - '{{ex.: *.lock}}'
   - '{{ex.: *generated*}}'

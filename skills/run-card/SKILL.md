@@ -111,12 +111,31 @@ fato errado diante do card, corrija-o e explique no PR.
 
 ## Passo 8: orçamento de diff
 
+**Qual teto vale.** `diff_budget_lines` (`repo.md`) é o teto do repositório, e o card pode
+trazer o seu na seção 5:
+
+| Situação | Teto efetivo |
+| :--- | :--- |
+| Card sem teto, ou igual ao do repo | o do repo |
+| Card com teto **menor** | o do card |
+| Card com teto **maior** | o do repo, salvo autorização humana registrada no card (quem e quando) |
+
+`diff_overshoot_pct` se aplica sobre o teto efetivo. Diga no PR qual teto usou quando os dois
+divergem.
+
+**O que conta.** Produção e testes são medidos em separado. Os testes contam para o orçamento,
+a menos que `diff_budget_count_tests: false` no `repo.md` (use `--exclude-tests`). Sem a chave,
+contam.
+
 Com bash disponível:
 
 ```bash
 bash <dir-desta-skill>/scripts/diff-budget.sh --base <remote>/<default_branch> \
-  --budget <diff_budget_lines> --exclude '<glob>' ...   # um --exclude por item de diff_budget_exclude
+  --budget <teto efetivo> --exclude '<glob>' ...   # um --exclude por item de diff_budget_exclude
 ```
+
+Se os testes do projeto não seguem os nomes comuns, acrescente `--test-glob '<glob>'`
+(`--help` lista os padrões reconhecidos).
 
 Sem bash, aplique o mesmo algoritmo:
 1. `git merge-base <remote>/<default_branch> HEAD`.
@@ -125,10 +144,27 @@ Sem bash, aplique o mesmo algoritmo:
 3. Some as linhas dos arquivos novos não rastreados (`git ls-files --others
    --exclude-standard`).
 4. Descarte arquivos que casam com `diff_budget_exclude`, e também os binários.
-5. Compare o total com `diff_budget_lines`.
+5. Separe as regressões adversariais (abaixo), que são isentas, e some o resto em dois
+   subtotais: produção e testes.
+6. Compare com o teto efetivo: produção + testes, ou só produção se
+   `diff_budget_count_tests: false`.
+
+**Regressões do `attack-local` são isentas.** Um teste que nasceu de um ataque, sobretudo depois
+de `attack:survived`, é obrigatório, e o autor não escolhe o tamanho dele. Ele fica num arquivo
+próprio com `attack` no nome (`*.attack.test.*`, `*_attack_test.*` ou equivalente da stack; para
+outro padrão, `--attack-glob`) e não entra na conta. Limites da isenção:
+- a correção em código de produção conta normalmente;
+- só entra ali teste com ID de ataque (`A-3`) no nome ou em comentário. Os testes da seção 4 do
+  card nunca vão para esses arquivos;
+- o PR informa o total isento.
+
+**Não compacte para caber.** É proibido apagar linhas em branco, juntar instruções numa linha,
+encurtar nomes, remover comentários úteis ou contornar o formatter para reduzir a contagem.
+Isso piora a leitura, que é justamente o que o orçamento protege. Só reduz de verdade tirar
+escopo, duplicação ou código desnecessário.
 
 Decisão:
-- Dentro do orçamento: siga.
+- Dentro do teto: siga.
 - Acima, até `diff_overshoot_pct`: siga, com justificativa no PR.
 - Acima disso: primeiro enxugue (mudança fora do escopo, refactor que pode virar card
   próprio). Continuou acima, é **B5**. No park, proponha a divisão em cards.
@@ -152,7 +188,8 @@ Releia o diff inteiro (`git diff <merge-base>`) como revisor:
 Para rodar `attack-local`: invoque a skill pelo nome, se o agente suporta. Senão, leia
 `<skills_dir>/attack-local/SKILL.md` e siga-o. Se houver contexto isolado (subagente),
 prefira-o. `SURVIVED` dentro da mudança volta para o passo 6, e a correção conta para o B4.
-Os testes de regressão que o ataque mantiver entram no diff e contam para o orçamento.
+Os testes de regressão que o ataque mantiver entram no diff, mas são isentos do orçamento
+(passo 8). Depois de uma correção, meça de novo: a parte de produção conta.
 
 ## Passo 11: commit, push e PR
 
@@ -165,7 +202,8 @@ Os testes de regressão que o ataque mantiver entram no diff e contam para o or�
    - o que mudou e por quê (3–6 linhas);
    - evidência de teste: comando + falha antes (passo 5) e verde depois (passo 7);
    - ataque local: resumo dos veredictos, ou "não aplicável (criticidade baixa)";
-   - tamanho: total do passo 8, mais a justificativa se houve estouro;
+   - tamanho: produção, testes e regressões isentas do passo 8, mais a justificativa se houve
+     estouro;
    - riscos e rollback;
    - fora de escopo e cards sugeridos.
 4. `host.pr.create`: base = `default_branch`, título = `pr_title_pattern`, labels =
