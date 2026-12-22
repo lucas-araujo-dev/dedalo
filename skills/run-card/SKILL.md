@@ -90,6 +90,44 @@ linguagem, ferramenta ou dependência que o projeto não usa, é **B6**.
    no histórico do PR. Com merge/rebase, mantenha testes e código no mesmo commit, para não
    deixar commit vermelho na branch padrão.
 
+**Avance por fatias.** Comece pelo caminho feliz do primeiro critério, porque é ele que prova que
+o ponto de entrada existe. Depois faça um critério por vez: teste vermelho, menor código que o
+deixa verde, próximo. Escrever todos de uma vez também vale, desde que cada um falhe pelo próprio
+motivo.
+
+**Cuidado com o 404 que passa sozinho.** Antes de a rota existir, o servidor responde 404 a tudo.
+Um teste como "pedido inexistente devolve 404" fica verde sem nenhuma implementação, e um
+"não pode acessar" que aceita 404 também. O mesmo vale para qualquer teste de ausência ("não
+grava", "não envia", "lista vazia"). Para ele provar algo:
+- combine com uma asserção positiva **no mesmo teste**: crie o recurso, confirme o 200 na mesma
+  rota e só então peça o ID inexistente; ou
+- verifique o que só a rota real devolve, como o código de erro de domínio
+  (`order_not_found`), não apenas o status.
+
+A falha que conta como vermelho é um **erro de asserção num cenário positivo** (ex.:
+`AssertionError: 404 !== 201`). `TypeError`, erro de import e conexão recusada não contam. Se um
+teste negativo só pode ficar vermelho depois que a rota existir, diga isso na evidência e confirme
+que ele falha com a validação desligada.
+
+### Quando o teste vermelho é que está errado
+
+Durante a implementação você pode descobrir que o próprio teste novo tem defeito: valor esperado
+calculado errado, fixture inválida, ou caso que não existe no transporte (o cliente HTTP recusa o
+header antes de enviar; um corpo em `GET` que nunca chega). Corrigi-lo no commit verde, ou remover
+o caso impossível, é permitido com estas condições:
+
+- **A fonte do valor certo é o card, o PRD ou a especificação**, nunca a saída do código que você
+  acabou de escrever.
+- **Não afrouxa a asserção.** Trocar igualdade por "contém", exato por aproximado, um status por
+  uma lista de status ou apagar o caso difícil é afrouxar.
+- O teste corrigido ainda **falha sem a implementação**. Confirme desfazendo por um instante a
+  linha que o deixa verde, ou rodando-o num worktree do commit vermelho.
+- Caso removido por ser impossível no cliente: antes, veja se é possível por socket bruto. Se for,
+  é um ataque para o `attack-local`, não um caso impossível.
+- **Fica registrado no corpo do PR:** qual teste, o que estava errado, de onde vem o valor certo.
+
+Se o erro está no critério do card, e não no teste, é **B1**.
+
 ## Passo 6: implementar
 
 - A menor mudança que deixa os testes verdes e cumpre o card. Siga as regras e os
@@ -111,7 +149,8 @@ não conta como tentativa nova.
 
 Nunca, para ficar verde: pular ou desabilitar teste, afrouxar lint, adicionar supressões, ou
 alterar teste existente para casar com comportamento errado. Se um teste existente está de
-fato errado diante do card, corrija-o e explique no PR.
+fato errado diante do card, corrija-o e explique no PR. Para os testes novos deste card, vale
+"Quando o teste vermelho é que está errado" (passo 5).
 
 ## Passo 8: orçamento de diff
 
@@ -208,6 +247,8 @@ Os testes de regressão que o ataque mantiver entram no diff, mas são isentos d
    - card e PRD (links);
    - o que mudou e por quê (3–6 linhas);
    - evidência de teste: comando + falha antes (passo 5) e verde depois (passo 7);
+   - testes corrigidos entre o vermelho e o verde: qual, por quê e a fonte do valor certo (omita se
+     não houve);
    - ataque local: o relatório do `attack-local`, com o marcador e o `head_sha`, ou "não
      aplicável (criticidade baixa)";
    - tamanho: produção, testes e regressões isentas do passo 8, mais a justificativa se houve
