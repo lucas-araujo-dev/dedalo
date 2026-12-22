@@ -185,6 +185,9 @@ Releia o diff inteiro (`git diff <merge-base>`) como revisor:
 | média | Rode se o diff toca entrada externa, authz, dinheiro/quantidades, concorrência ou parsing |
 | baixa | Pule |
 
+O ataque roda num worktree separado, que só vê o que está commitado: faça antes o commit local da
+implementação (sem push).
+
 Para rodar `attack-local`: invoque a skill pelo nome, se o agente suporta. Senão, leia
 `<skills_dir>/attack-local/SKILL.md` e siga-o. Se houver contexto isolado (subagente),
 prefira-o. `SURVIVED` dentro da mudança volta para o passo 6, e a correção conta para o B4.
@@ -201,7 +204,8 @@ Os testes de regressão que o ataque mantiver entram no diff, mas são isentos d
    - card e PRD (links);
    - o que mudou e por quê (3–6 linhas);
    - evidência de teste: comando + falha antes (passo 5) e verde depois (passo 7);
-   - ataque local: resumo dos veredictos, ou "não aplicável (criticidade baixa)";
+   - ataque local: o relatório do `attack-local`, com o marcador e o `head_sha`, ou "não
+     aplicável (criticidade baixa)";
    - tamanho: produção, testes e regressões isentas do passo 8, mais a justificativa se houve
      estouro;
    - riscos e rollback;

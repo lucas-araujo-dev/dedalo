@@ -214,11 +214,12 @@ mudança duvidosa. Os sete bloqueios:
 | Veredicto | Significado | Saída |
 | :--- | :--- | :--- |
 | `KILLED` | A defesa funcionou: o ataque foi rejeitado/tratado como o oráculo exige | Vira teste de regressão se cobre algo ainda não testado |
-| `SURVIVED` | O ataque teve sucesso: comportamento errado, crash, vazamento, corrida | Na mudança → bloqueia o PR. Pré-existente → card `[FIX]` |
+| `SURVIVED` | O ataque teve sucesso: comportamento errado, crash, vazamento, corrida | Na mudança → bloqueia o PR. Pré-existente (confirmado na base) → card `[FIX]`, um por causa raiz |
 | `INCONCLUSIVE` | Não foi possível decidir localmente (sem oráculo claro, precisa de infra externa, não determinístico) | Registrado no PR com o que faltaria para decidir |
 
 ## Marcadores de máquina
 
 As skills usam marcadores de texto para serem idempotentes (rodar de novo não duplica):
 `[dedalo:card v1]`, `[dedalo:lock]`, `[dedalo:unlock]`, `[dedalo:park]`,
-`<!-- dedalo:reply-to=<comment-id> -->` (respostas em PR), `<!-- dedalo:attack-report -->`.
+`<!-- dedalo:reply-to=<comment-id> -->` (respostas em PR), `<!-- dedalo:attack-report -->`
+(relatório de ataque; traz abaixo do título a linha `head_sha:` com o commit atacado).
