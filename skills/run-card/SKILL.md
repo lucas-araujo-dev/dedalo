@@ -62,7 +62,8 @@ git switch -c <branch_pattern preenchido> <remote>/<default_branch>
 
 Rode a validação relevante **antes de mudar qualquer coisa**: `test_focused` nos testes da
 área, mais as etapas rápidas (format, lint, typecheck) que existirem. Se a base já está
-vermelha, é **B3**. Sem a baseline você acaba culpando a sua mudança, ou "consertando" o que
+vermelha, é **B3**. Exceção: num repo ainda sem testes, o runner que sai com erro só por não achar
+nenhum (ver "Observações" do `validation.md`) não é base vermelha. Sem a baseline você acaba culpando a sua mudança, ou "consertando" o que
 não é seu.
 
 ## Passo 4: regras aplicáveis

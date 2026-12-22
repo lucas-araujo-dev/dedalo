@@ -108,6 +108,10 @@ O nome real de cada estado no tracker está em `tracker.md` (`states:`).
 | `type:fix` | Card de correção gerado por agente | attack-local / watch-pr |
 | `size:S` `size:M` `size:L` | Tamanho estimado (S ≤ 100, M ≤ 200, L ≤ orçamento) | plan-cards |
 | `risk:high` | Toca domínio de criticidade alta | plan-cards / run-card |
+| `status:backlog` `status:ready` `status:in-progress` `status:in-review` `status:parked` | Estado do card, uma por vez. Só quando `state_mechanism: label` | quem move o card (`tracker.move`) |
+
+`done` não precisa de label: card fechado já é `done`. Se o time quiser vê-lo, `status:done` é
+opcional.
 
 ## Trava (lock)
 

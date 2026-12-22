@@ -4,6 +4,8 @@
 // description e compatibility dentro dos limites e entre aspas quando contêm ": "
 // (YAML estrito); metadata.version = versão do package.json; referências a
 // references/ e scripts/ apontam para arquivos que existem.
+// Contrato: templates completos e com {{...}} bem formados; nenhum {{ fora de código nas
+// skills; toda operação e label citada nas skills está declarada nos templates.
 'use strict';
 
 const fs = require('fs');
@@ -58,6 +60,41 @@ for (const name of dirs) {
     const skill = owner && dirs.includes(owner) ? owner : name;
     if (!fs.existsSync(path.join(SKILLS, skill, ref))) err(name, `referência quebrada: ${owner ? owner + '/' : ''}${ref}`);
   }
+}
+
+// --- Contrato entre as skills e os templates de docs/agents/ ---
+const TEMPLATES = path.join(SKILLS, 'setup-project', 'templates');
+const EXPECTED = ['README.md', 'workflow.md', 'tracker.md', 'repo.md', 'review.md', 'notify.md', 'validation.md', 'observability.md'];
+const templates = {};
+for (const f of EXPECTED) {
+  const label = `templates/${f}`;
+  const file = path.join(TEMPLATES, f);
+  if (!fs.existsSync(file)) { err(label, 'template ausente'); continue; }
+  const txt = (templates[f] = fs.readFileSync(file, 'utf8'));
+  if (!/^---\n[\s\S]*?\n---\n/.test(txt)) err(label, 'frontmatter ausente');
+  // Sem os pares completos, qualquer {{ ou }} que sobre está quebrado.
+  if (/\{\{|\}\}/.test(txt.replace(/\{\{(?:(?!\{\{|\}\})[\s\S])+\}\}/g, ''))) err(label, 'placeholder {{...}} malformado');
+}
+
+// Nomes declarados na primeira célula das linhas de tabela.
+const declared = (txt, re) => new Set((txt || '').split('\n').filter((l) => l.startsWith('|'))
+  .flatMap((l) => [...l.split('|')[1].matchAll(re)].map((m) => m[1])));
+const OP = /`((?:tracker|host|notify)\.(?!md`)[a-z_.]*[a-z_])`/g; // `tracker.md` é arquivo
+const LABEL = /`((?:agent|attack|type|size|risk|status):[A-Za-z-]+)`/g;
+const ops = new Set(['tracker.md', 'repo.md', 'notify.md'].flatMap((f) => [...declared(templates[f], OP)]));
+const labels = declared(templates['workflow.md'], LABEL).add('status:done'); // opcional, fora da tabela
+
+const mdFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+  const p = path.join(dir, e.name);
+  return e.isDirectory() ? mdFiles(p) : e.name.endsWith('.md') ? [p] : [];
+});
+for (const file of mdFiles(SKILLS)) {
+  const rel = path.relative(SKILLS, file);
+  const txt = fs.readFileSync(file, 'utf8');
+  for (const [, op] of txt.matchAll(OP)) if (!ops.has(op)) err(rel, `operação não declarada nos templates: ${op}`);
+  for (const [, l] of txt.matchAll(LABEL)) if (!labels.has(l)) err(rel, `label não declarada em workflow.md: ${l}`);
+  const prose = txt.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
+  if (!file.startsWith(TEMPLATES) && prose.includes('{{')) err(rel, 'placeholder {{ fora de código');
 }
 
 if (errors.length) {

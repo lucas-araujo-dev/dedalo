@@ -75,7 +75,7 @@ Para cada dimensão registre **valor, evidência e confiança** (alta / média /
 | Review | CODEOWNERS, reviewers, bots, aprovações exigidas |
 | Notificador | canal e ligação de `notify.send` (comentário no card/PR é o fallback seguro) |
 | Validação | comando de cada etapa, ordem, serviços locais |
-| Labels | quais do contrato (`workflow.md`) já existem e quais faltam |
+| Labels | quais do contrato (`workflow.md`) já existem e quais faltam, incluindo as de estado |
 | Observabilidade | logs, métricas, traces, erros e as convenções no código |
 | Idioma | conversa, docs, código, commits |
 | Agentes | arquivos de instrução existentes; onde as skills ficam (`skills_dir`) |
@@ -110,6 +110,12 @@ Antes de gravar, prove o que dá para provar barato:
 - uma leitura por ligação (`tracker.read` de um card, `host.pr.search`);
 - execução real dos comandos de validação rápidos;
 - a suíte de testes, se autorizado, para registrar `baseline.status` e as durações.
+
+**Repo novo, com 0 testes, tem baseline verde.** Nada está quebrado, só ainda não há o que medir.
+Grave `status: green` e anote em "Observações" do `validation.md` que ela está vazia. Alguns
+runners saem com erro quando não acham testes (pytest sai com 5; Jest e Vitest, com 1): anote o
+código, para o `run-card` não confundir isso com base vermelha (B3) no primeiro card. O comando em
+si não existir é outra coisa: deixe a etapa vazia (`''`) e pergunte.
 
 Baseline vermelha não impede o setup. Registre-a: o `run-card` vai tratá-la como B3, em vez
 de "consertar" o que não é dele.
@@ -153,7 +159,11 @@ opções que não se aplicam e não deixe `{{` sobrando. Arquivos: `README.md`, 
    arquivos de agentes que o time não usa.
 3. Adicione `.agents/state/` ao `.gitignore`.
 4. Crie as labels faltantes, se autorizado (`host.label.create`; cores em
-   `references/detection.md`).
+   `references/detection.md` § 6). Com `state_mechanism: label`, isso inclui as de estado:
+   `status:backlog`, `status:ready`, `status:in-progress`, `status:in-review` e `status:parked`.
+   **`done` não precisa de label:** é a issue fechada. Se o time quiser, `status:done` é opcional
+   e tem cor padrão na mesma seção. Os nomes em `states` do `tracker.md` precisam bater com as
+   labels criadas. Se o estado é coluna ou status nativo, não crie nenhuma `status:*`.
 5. Crie `docs/product/` e, se `tracker: local`, `docs/cards/`.
 
 Não faça commit por conta própria. Mostre os arquivos criados/alterados e sugira o commit, a
