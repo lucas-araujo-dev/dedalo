@@ -1,0 +1,11 @@
+{
+  "name": "kalibr",
+  "owner": { "name": "Lucas Araújo" },
+  "plugins": [
+    {
+      "name": "kalibr",
+      "source": "./",
+      "description": "Agent Skills para o ciclo de desenvolvimento, da ideia ao PR mergeado."
+    }
+  ]
+}

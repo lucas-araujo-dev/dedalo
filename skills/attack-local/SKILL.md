@@ -1,0 +1,154 @@
+---
+name: attack-local
+description: 'Ataca localmente a mudança atual (branch ou PR) para achar falhas antes do review. Mapeia a superfície de ataque do diff e roda testes adversariais (entradas malformadas e limites, authz/IDOR, injeção, lógica de negócio, concorrência e idempotência, falhas de dependência) apenas no ambiente local, em até 3 rodadas, classificando cada ataque em KILLED, SURVIVED ou INCONCLUSIVE. Gera testes de regressão, bloqueia o PR quando algo sobrevive e abre cards [FIX] para falhas pré-existentes. Use quando o run-card chamar (criticidade alta), ou quando pedirem para "tentar quebrar", testar adversarialmente, fazer fuzz, procurar race condition ou checar a segurança de uma mudança antes do merge.'
+compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute os testes do projeto localmente, e docs/agents/ criado pelo setup-project. Os ataques são escritos no framework de testes que o projeto já usa.'
+metadata:
+  framework: kalibr
+  version: "0.2.0"
+---
+
+# attack-local
+
+Quem escreveu o código testa o caminho que imaginou. Esta skill faz o contrário: assume que
+a mudança está errada e tenta provar isso com testes executáveis. Um ataque que a defesa
+neutraliza vira teste de regressão; um que sobrevive vira correção antes do merge.
+
+## Limite inegociável: só local
+
+Ataques rodam **apenas** contra o código na máquina local: testes, processo local,
+containers efêmeros e o banco de teste do `validation.md`. Nunca contra staging, produção,
+ambientes compartilhados ou APIs de terceiros, e nunca com credenciais reais. Tráfego
+adversarial em sistema compartilhado causa dano real e não está autorizado. Dependências
+externas são substituídas por fakes ou stubs. Se um ataque só pode ser decidido contra
+infraestrutura externa, o veredicto é `INCONCLUSIVE`, com nota do que seria preciso.
+
+Também nada de efeitos destrutivos na máquina fora de diretórios temporários e do banco de
+teste.
+
+## Independência
+
+Quem implementou tende a atacar onde sabe que está protegido. Se o agente oferece contexto
+isolado (subagente, nova sessão), rode esta skill lá, só com o diff, o card e as regras. Se
+não oferece, faça os passos 1 e 2 (superfície e hipóteses) olhando só o diff, o card e as
+regras, e anote as hipóteses *antes* de reler a implementação ou o histórico da conversa.
+
+## Entradas
+
+- Diff: `git diff <remote>/<default_branch>...HEAD` (ou a branch do PR indicado).
+- Card (critérios de aceite), PRD (RF/RNF), `instructions.md` aplicáveis e a criticidade.
+- `docs/agents/validation.md` (comandos e serviços locais), `workflow.md` (veredictos,
+  operações, capacidades) e `repo.md`/`tracker.md`/`notify.md` (ligações das operações).
+
+Os exemplos de caminhos e código desta skill são ilustrativos. Os ataques usam a linguagem,
+o framework de testes e as bibliotecas que o projeto já tem.
+
+## Passo 1: mapear a superfície
+
+Do diff, liste os pontos onde algo não confiável entra ou algo importante acontece:
+
+| Ponto (`file:line`) | Entrada / gatilho | Fronteira de confiança | O que pode dar errado |
+| :--- | :--- | :--- | :--- |
+| `src/api/orders.ts:31` | body JSON do cliente | externa → domínio | quantidade negativa, item de outro tenant |
+
+Procure por: rotas/handlers, jobs e consumers, comandos de CLI, funções públicas novas,
+parsing/serialização, checagens de autorização, escritas de estado, cálculos com dinheiro
+ou quantidade, chamadas externas, pontos de concorrência (check-then-act, contadores,
+locks). Priorize por **criticidade × exposição**. Mudança sem superfície relevante (doc,
+rename interno) encerra aqui com "sem superfície de ataque".
+
+## Passo 2: hipóteses com oráculo
+
+Para cada ponto priorizado, escolha técnicas do catálogo em `references/attack-catalog.md`
+(leia antes da primeira rodada). Cada ataque precisa de:
+
+- **ID e hipótese:** `A-3: se dois pedidos com a mesma idempotency key chegam juntos, os
+  dois são cobrados`.
+- **Oráculo:** o comportamento correto e de onde ele vem (critério de aceite, RF, regra
+  MUST, contrato da API). **Sem oráculo claro, o resultado é INCONCLUSIVE, não SURVIVED.**
+  Isso evita falso positivo. Comportamento estranho sem regra que o proíba é pergunta, não
+  falha.
+- **Execução:** um teste real no framework do projeto.
+
+## Passo 3: rodadas (máximo 3)
+
+| Rodada | Foco |
+| :--- | :--- |
+| R1 (amplitude) | Um ataque barato por ponto priorizado: limites, malformados, authz ausente, replay |
+| R2 (profundidade) | Em volta do que sobreviveu ou ficou inconclusivo: variações, property-based, concorrência com N paralelos, sequências de estados |
+| R3 (confirmação) | Reproduzir cada SURVIVED de forma mínima e determinística; repetir os INCONCLUSIVE com outras seeds; verificar correções feitas entre rodadas |
+
+Pare antes se uma rodada não trouxe nada novo. Três rodadas é o teto porque depois disso o
+retorno cai e o custo de CI e de review sobe.
+
+Execução prática:
+- Escreva os ataques como testes no diretório de testes do projeto, com nome identificável
+  (um grupo "adversarial" ou um arquivo com `attack` no nome, conforme a convenção da
+  stack), e rode com `test_focused`.
+- Ataques de concorrência e os não determinísticos rodam **3 vezes**. Resultado diferente
+  entre execuções é INCONCLUSIVE, a menos que a falha seja reproduzível com controle
+  explícito (barreira, sleep injetado, fake clock).
+- Guarde o comando e um trecho curto da saída de cada ataque como evidência.
+
+## Passo 4: classificar
+
+- **KILLED:** a defesa respondeu como o oráculo exige (rejeitou, tratou, manteve a
+  invariante).
+- **SURVIVED:** o oráculo foi violado: resultado errado, crash não tratado, vazamento de
+  dado, invariante quebrada, efeito duplicado. Diga se a falha é **da mudança** (introduzida
+  ou tocada pelo diff) ou **pré-existente**. Para confirmar, quando for barato, rode o mesmo
+  ataque num worktree da base (`git worktree add <tmp> <remote>/<default_branch>`).
+- **INCONCLUSIVE:** sem oráculo, precisa de infraestrutura externa, ou não determinístico
+  após 3 repetições.
+
+## Passo 5: saídas
+
+1. **Testes de regressão:** dos KILLED, mantenha os que cobrem algo que a suíte ainda não
+   cobria. Mova-os para o lugar e o nome normais da suíte e descarte os redundantes.
+   Eles contam para o orçamento de diff, então priorize os de maior valor.
+2. **SURVIVED da mudança: bloqueia o PR.**
+   - No fluxo do `run-card` (antes do PR): devolva os achados. O teste que falha é o teste
+     vermelho da correção.
+   - Com PR aberto: `host.pr.label` (`attack:survived`), `host.pr.draft` e
+     `host.pr.comment` com o relatório. O bloqueio só sai quando o ataque vira KILLED.
+3. **SURVIVED pré-existente:** `tracker.create` de um card `[FIX]` no formato de
+   `workflow.md`, com a reprodução como seção 4, label `type:fix`, no estado
+   `fix_cards_state` (default `backlog`, nunca `ready`), para um humano triar.
+4. **Vulnerabilidade de segurança:** se o repo ou o tracker é público, **não** publique os
+   detalhes de exploração. Crie o card com descrição mínima ("falha de autorização no
+   módulo X, detalhes com o time de segurança") e envie os detalhes por
+   `host.security.private_report`. Se essa operação não tiver ligação, use `notify.send`
+   para o responsável em `mention_on` e diga que há detalhes sensíveis a entregar em
+   privado.
+5. **INCONCLUSIVE:** liste no relatório com o motivo e o que seria preciso para decidir.
+   Com criticidade alta, peça no PR um "ok" explícito de um humano para cada um.
+6. `notify.send` (`attack_survived`) se houve SURVIVED.
+
+## Relatório
+
+Vai na seção de ataque do corpo do PR, ou como comentário (`host.pr.comment`) com o marcador
+`<!-- kalibr:attack-report -->`. Atualize esse comentário em vez de criar outro. O texto vai
+no idioma `docs`; IDs e veredictos não se traduzem. Exemplo ilustrativo:
+
+```markdown
+<!-- kalibr:attack-report -->
+### Ataque local — 2 rodadas · 9 ataques · 6 KILLED · 1 SURVIVED · 2 INCONCLUSIVE
+
+| ID | Ponto | Técnica | Veredicto | Evidência / saída |
+| :--- | :--- | :--- | :--- | :--- |
+| A-1 | `src/api/orders.ts:31` | quantidade negativa | KILLED | 422 `quantity_must_be_positive`; teste mantido |
+| A-3 | `src/orders/create.ts:58` | concorrência, mesma idempotency key | SURVIVED (mudança) | 2 cobranças em 3/3 execuções → **PR bloqueado** |
+| A-7 | `src/payments/client.ts:20` | timeout do gateway | INCONCLUSIVE | fake não modela retry do gateway; precisa de contrato |
+
+**Superfície:** 5 pontos (2 de criticidade alta). **Cards [FIX]:** #231 (pré-existente).
+```
+
+## Pronto quando
+
+- [ ] Existe um mapa de superfície (ou o registro "sem superfície de ataque").
+- [ ] Cada ataque tem hipótese, oráculo com fonte, evidência e veredicto.
+- [ ] Nenhum ataque tocou nada além do ambiente local.
+- [ ] Os KILLED de valor viraram testes de regressão na suíte normal; os redundantes foram
+      removidos.
+- [ ] Todo SURVIVED da mudança bloqueou o PR (ou voltou ao `run-card`); todo SURVIVED
+      pré-existente virou card `[FIX]` em `backlog`, sem expor detalhes sensíveis.
+- [ ] O relatório foi publicado ou atualizado com o marcador.

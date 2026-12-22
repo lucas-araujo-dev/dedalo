@@ -1,0 +1,50 @@
+{
+  "name": "kalibr",
+  "version": "0.2.0",
+  "description": "Agent Skills para o ciclo de desenvolvimento, da ideia ao PR mergeado: setup, regras, produto, cards, execução test-first, ataque local e review. Agnóstico a modelo, agente, linguagem e ferramentas.",
+  "keywords": [
+    "agent-skills",
+    "skills",
+    "agents-md",
+    "ai-agents",
+    "coding-agents",
+    "sdlc",
+    "tdd",
+    "code-review",
+    "pull-request",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "github-copilot"
+  ],
+  "homepage": "https://github.com/lucas-araujo-dev/kalibr#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucas-araujo-dev/kalibr.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lucas-araujo-dev/kalibr/issues"
+  },
+  "author": "Lucas Araújo",
+  "license": "MIT",
+  "bin": {
+    "kalibr": "bin/kalibr.js"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    ".claude-plugin/",
+    "install.sh",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node scripts/validate.js",
+    "version": "node scripts/sync-version.js",
+    "prepublishOnly": "node scripts/validate.js"
+  }
+}
