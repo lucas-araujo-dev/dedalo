@@ -1,10 +1,10 @@
 ---
 name: setup-project
-description: 'Configura uma única vez um repositório para os agentes do Dédalo, em qualquer stack e com qualquer agente. Detecta tracker, host do repo, reviewers e bots, notificador, comandos de validação, labels, stack de observabilidade e idioma; liga cada operação (tracker.*, host.*, notify.send) ao meio disponível (CLI, MCP, API, arquivo ou manual); consolida o que faltar em UMA rodada de perguntas; grava docs/agents/*.md e vincula nos arquivos de instrução de agente (AGENTS.md, CLAUDE.md e afins). Use quando pedirem para configurar, inicializar ou preparar o repo para os agentes, quando outra skill do Dédalo não achar docs/agents/README.md, ou quando a configuração mudou (novo tracker, novo CI, outro comando de teste).'
+description: 'Configura uma única vez um repositório para os agentes do Dédalo, em qualquer stack e com qualquer agente. Detecta tracker, host do repo, reviewers e bots, notificador, comandos de validação, labels, stack de observabilidade e idioma; liga cada operação (tracker.*, host.*, notify.send, health.*) ao meio disponível (CLI, MCP, API, arquivo ou manual); consolida o que faltar em UMA rodada de perguntas; grava docs/agents/*.md e vincula nos arquivos de instrução de agente (AGENTS.md, CLAUDE.md e afins). Use quando pedirem para configurar, inicializar ou preparar o repo para os agentes, quando outra skill do Dédalo não achar docs/agents/README.md, ou quando a configuração mudou (novo tracker, novo CI, outro comando de teste).'
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git. O script auxiliar usa bash; sem bash, siga o procedimento descrito.'
 metadata:
   framework: dedalo
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # setup-project
@@ -59,10 +59,12 @@ As fontes mais confiáveis, em ordem:
 5. **Arquivos de agentes já existentes**, que podem conter decisões do time.
 
 Heurísticas por dimensão: `references/detection.md`. Ligações conhecidas por
-tracker/host/notificador: `references/bindings.md`. Leia os dois antes do passo 2.
+tracker/host/notificador: `references/bindings.md`. Leia os dois antes do passo 2. Se houver provedor de observabilidade, leia
+também `watch-health/references/providers.md`.
 
 Se `docs/agents/` já existe, você está em **modo atualização**: compare com o que está
-gravado e trate só as diferenças.
+gravado e trate só as diferenças. Se o `workflow.md` traz `contract_version: 1`, faça também a
+[migração](#migrar-do-contrato-1-para-o-2).
 
 ## Passo 2: montar a matriz
 
@@ -75,7 +77,8 @@ Para cada dimensão registre **valor, evidência e confiança** (alta / média /
 | Review | CODEOWNERS, reviewers, bots, aprovações exigidas |
 | Notificador | canal e ligação de `notify.send` (comentário no card/PR é o fallback seguro) |
 | Validação | comando de cada etapa, ordem, serviços locais |
-| Labels | quais do contrato (`workflow.md`) já existem e quais faltam, incluindo as de estado |
+| Saúde | provedor (Datadog, New Relic, CloudWatch…), serviços, consultas, limites, SLOs, ligação de cada `health.*` |
+| Labels | quais do contrato `card` já existem e quais faltam, incluindo as de estado |
 | Observabilidade | logs, métricas, traces, erros e as convenções no código |
 | Idioma | conversa, docs, código, commits |
 | Agentes | arquivos de instrução existentes; onde as skills ficam (`skills_dir`) |
@@ -92,9 +95,12 @@ Mostre a matriz em forma compacta (detectado + evidência) e, na mesma mensagem,
 numeradas:
 
 - dimensões com confiança média ou baixa;
-- decisões que são do time: `merge_policy`, canal de notificação, `diff_budget_lines`
+- decisões que são do time: `merge_policy`, nível de `autonomy` (proponha `standard`),
+  `checkpoint_remote` (proponha `true` se os agentes rodam em CI ou nuvem), canal de notificação, `diff_budget_lines`
   (proponha 300), `protected_paths`, `reviewers`, `skills_dir` (proponha `.agents/skills`
   versionado no repo, para que qualquer agente encontre as skills);
+- limites e objetivos de saúde: proponha com base em alertas, SLOs e medições que já existem; não
+  invente número. Sem resposta, o indicador fica sem limite e o `watch-health` responde `UNKNOWN`;
 - se pode criar as labels que faltam e testar cada ligação com uma leitura;
 - se pode rodar a validação completa agora para medir a baseline (informe o tempo estimado).
 
@@ -107,7 +113,8 @@ no arquivo e uma linha em "Pendências" no README.
 
 Antes de gravar, prove o que dá para provar barato:
 
-- uma leitura por ligação (`tracker.read` de um card, `host.pr.search`);
+- uma leitura por ligação (`tracker.read` de um card, `host.pr.search`, `health.query` de um
+  indicador, só com credencial de leitura);
 - execução real dos comandos de validação rápidos;
 - a suíte de testes, se autorizado, para registrar `baseline.status` e as durações.
 
@@ -124,14 +131,36 @@ de "consertar" o que não é dele.
 
 Copie os templates de `templates/` e substitua cada `{{...}}` pelo valor confirmado. Remova
 opções que não se aplicam e não deixe `{{` sobrando. Arquivos: `README.md`, `workflow.md`,
-`tracker.md`, `repo.md`, `review.md`, `notify.md`, `validation.md`, `observability.md`.
+`tracker.md`, `repo.md`, `review.md`, `notify.md`, `validation.md`, `observability.md`, `health.md` e
+a pasta `contracts/` (`operations.md`, `card.md`, `autonomy.md`, `blocks.md`, `diff-budget.md`,
+`verdicts.md`).
 
-- `workflow.md` é o contrato: copie-o inteiro e só ajuste o frontmatter se o time pediu.
-- As tabelas "Operações" de `tracker.md`, `repo.md` e `notify.md` precisam ter **ligações
+- `workflow.md` e `contracts/` são o contrato entre as skills: copie-os inteiros. Valores que o time
+  pediu mudam no frontmatter do `workflow.md`; regra que o time quer diferente muda no arquivo dela
+  em `contracts/`, nunca no `SKILL.md`.
+- Sem provedor de observabilidade, `health.md` fica com `provider: none` e as tabelas vazias.
+- As tabelas "Operações" de `tracker.md`, `repo.md`, `notify.md` e `health.md` precisam ter **ligações
   reais e testadas**. As outras skills executam exatamente o que estiver lá.
 - Textos para humanos vão no idioma `docs`. Chaves, IDs e marcadores ficam como estão.
 - Em modo atualização, preserve o corpo editado pelo time, atualize só valores e tabelas e
   mostre o diff.
+
+### Migrar do contrato 1 para o 2
+
+No contrato 1, o `workflow.md` trazia todas as regras. No 2, ele tem os valores e o índice, e as
+regras ficam em `contracts/`.
+
+1. Compare o `workflow.md` do projeto, seção por seção, com os templates de `contracts/`. O que o
+   time **mudou** (estado renomeado, label nova, TTL, bloqueio extra) é customização. O que só está
+   diferente porque a versão evoluiu, não.
+2. Copie os templates de `contracts/` e aplique cada customização no arquivo da regra
+   correspondente. Na dúvida se algo é customização, preserve e pergunte.
+3. Reescreva o `workflow.md` com o template novo, mantendo os valores do frontmatter antigo e
+   acrescentando as chaves novas com o default.
+4. Mostre a lista "customização → onde foi parar" junto com o diff. Nada do time some em silêncio.
+
+Estados em `.agents/state/` no formato antigo (sem `dedalo_state`) continuam legíveis: o `run-card`
+os lê à mão.
 
 ## Passo 6: vincular aos agentes
 
@@ -146,7 +175,7 @@ opções que não se aplicam e não deixe `{{` sobrando. Arquivos: `README.md`, 
    - Regras de código: `instructions.md` da raiz e de cada módulo no caminho do arquivo
      alterado. A mais próxima prevalece quando declara que sobrescreve.
    - Skills do ciclo em `<skills_dir>`: setup-project, write-rules, shape-product, plan-cards,
-     run-card, attack-local, watch-pr. Se o seu agente não carrega skills sozinho, leia
+     run-card, attack-local, watch-pr, watch-health. Se o seu agente não carrega skills sozinho, leia
      `<skills_dir>/<nome>/SKILL.md` antes de executar a tarefa correspondente.
    - Idioma: conversa <x>, docs <y>, código <z>, commits <w>.
    <!-- dedalo:end -->
@@ -171,10 +200,10 @@ menos que o usuário peça para commitar.
 
 ## Pronto quando
 
-- [ ] Os 8 arquivos de `docs/agents/` existem, sem `{{` sobrando, e o frontmatter de cada um
+- [ ] Os 9 arquivos de `docs/agents/` e os 6 de `docs/agents/contracts/` existem, sem `{{` sobrando, e o frontmatter de cada um
       é YAML válido (valores com `: `, `#`, `{` ou `[` entre aspas), para que qualquer
       parser, de qualquer agente, leia igual.
-- [ ] Toda operação `tracker.*`, `host.*` e `notify.send` tem ao menos uma ligação (mesmo que
+- [ ] Toda operação `tracker.*`, `host.*`, `notify.send` e, com provedor, `health.*` tem ao menos uma ligação (mesmo que
       `manual`), e as automáticas foram testadas.
 - [ ] Cada etapa de `validation.md` tem comando ou `''` justificado, e a baseline foi
       registrada (ou marcada como não medida).
@@ -183,3 +212,5 @@ menos que o usuário peça para commitar.
 - [ ] O relatório final lista: arquivos gravados, `TODO confirmar`, baseline e o próximo passo
       (com código existente, `write-rules` e depois `shape-product`; em projeto novo,
       `shape-product` → `plan-cards` → `write-rules`).
+- [ ] Em migração do contrato 1, toda customização do time está em `contracts/` ou no frontmatter, e
+      a lista foi mostrada.

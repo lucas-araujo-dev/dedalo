@@ -18,7 +18,7 @@ Acompanha um PR (ou merge request) até o merge, em qualquer host. Lê o CI e to
 3. **Corrige em lote.** Aplica todas as correções aceitas juntas, valida e faz um commit e um push por rodada.
 4. **Responde a todos.** Inclusive nits e bots, com o marcador `dedalo:reply-to`, para não responder nada duas vezes.
 5. **Trata o CI.** Falha suspeita de flaky é reexecutada uma única vez. Se falhar de novo, é tratada como falha real.
-6. **Fecha depois do merge.** Card em `done`, trava liberada, branch removida, estado apagado e notificação.
+6. **Fecha depois do merge.** Card em `done`, trava liberada, branch removida, estado apagado e notificação. Com provedor configurado, sugere o [`watch-health`](watch-health.md) para depois do deploy.
 
 ## O que entrega
 

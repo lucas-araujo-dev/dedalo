@@ -4,7 +4,7 @@ description: 'Lê o código existente, no repo inteiro ou num módulo, para extr
 compatibility: 'Agnóstica a modelo, agente, linguagem e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git. Funciona sem docs/agents/, usando o idioma do usuário.'
 metadata:
   framework: dedalo
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # write-rules
@@ -30,8 +30,9 @@ time já decidiu por escrito: ver [Modo greenfield](#modo-greenfield).
 Se o usuário não disse o escopo, pergunte apenas isso, oferecendo "repo inteiro" e os 3–5
 diretórios com mais atividade recente (`git log --since=6.months --name-only`).
 
-Leia `docs/agents/README.md` (idioma) e `docs/agents/observability.md` se existirem. Sem
-eles, funcione assim mesmo, no idioma do usuário.
+Leia `docs/agents/README.md` (idioma), `docs/agents/observability.md` e
+`docs/agents/contracts/operations.md` (capacidades do agente, idioma) se existirem. Sem eles,
+funcione assim mesmo, no idioma do usuário.
 
 A skill vale para qualquer linguagem e paradigma. Os temas abaixo se aplicam a qualquer
 código, e os exemplos de nomes de arquivos são só ilustrações. Se o repo mistura linguagens,

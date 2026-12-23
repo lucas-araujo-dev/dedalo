@@ -85,7 +85,7 @@ um orquestrador, pode usar o canal `manual`: o aviso vai no chat, sem webhook. N
 
 ## 6. Labels
 
-Liste as labels do host (`host.label.*` ou leitura direta) e compare com `workflow.md`.
+Liste as labels do host (`host.label.*` ou leitura direta) e compare com `contracts/card.md`.
 Cores sugeridas: `agent:*` FBCA04, `attack:survived` B60205, `type:fix` D93F0B, `size:*`
 C5DEF5, `risk:high` B60205.
 
@@ -111,6 +111,19 @@ Procure nas dependências e no código bibliotecas de logs estruturados, métric
 rastreamento de erros. Pistas comuns: OpenTelemetry, Prometheus/StatsD, Datadog, New Relic,
 Elastic APM, Sentry/Rollbar/Bugsnag, e loggers estruturados da stack. Depois abra o wrapper
 de logger/métricas do projeto e registre as convenções reais, com âncoras `file:line`.
+
+**Provedor de saúde (`health.md`).** Dependência no código diz para onde o serviço *envia* dados, e
+não que há acesso para *ler*. Procure os dois:
+
+| Provedor | Sinal de envio | Sinal de leitura (só o nome da variável) |
+| :--- | :--- | :--- |
+| Datadog | `dd-trace`, `ddtrace`, agente ou `DD_SERVICE` no deploy | `DD_SITE` + `DD_BEARER_TOKEN` ou par de chaves |
+| New Relic | `newrelic`, `newrelic.yml`, `newrelic.js` | CLI `newrelic`; `NEW_RELIC_API_KEY`, `NEW_RELIC_ACCOUNT_ID` |
+| CloudWatch | Infra na AWS (Terraform, CDK, SAM, `serverless.yml`) | CLI `aws` com perfil de leitura |
+| Prometheus | `/metrics`, `prom-client`, `ServiceMonitor` | URL da API de consulta |
+
+SLOs e alertas já versionados (Terraform, `monitors/`, `slo.yaml`) são a melhor fonte de limites. Sem
+acesso de leitura, registre o provedor com `health.query` em `manual`. Sem provedor, `provider: none`.
 
 ## 8. Idioma
 

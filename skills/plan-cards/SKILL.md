@@ -4,7 +4,7 @@ description: 'Quebra um escopo (PRD em docs/product, épico, RFC ou pedido descr
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project (ou tracker local).'
 metadata:
   framework: dedalo
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # plan-cards
@@ -18,10 +18,14 @@ chatos de desfazer.
 
 - `docs/agents/` configurado. Sem ele, ofereça rodar `setup-project`. Se o usuário quiser
   seguir assim mesmo, use `tracker: local` e o orçamento de 300 linhas.
-- Leia `docs/agents/workflow.md` (formato do card, Definition of Ready, labels, operações,
-  idioma, `adr_dir`), `tracker.md` (`states`, `state_mechanism`) e `repo.md`
-  (`diff_budget_lines`, `diff_budget_count_tests`). As operações `tracker.*` e
-  `host.*` usam as ligações desses arquivos.
+- Leia `docs/agents/README.md` (idioma), o frontmatter de `workflow.md` (`adr_dir`), `tracker.md`
+  (`states`, `state_mechanism`) e `repo.md` (`diff_budget_lines`, `diff_budget_count_tests`).
+- Contratos em `docs/agents/contracts/`: `card.md` (formato, Definition of Ready, labels),
+  `diff-budget.md` (o que conta na estimativa), `operations.md` (como executar `tracker.*` e
+  `host.*`) e `autonomy.md` (nenhum nível dispensa a prévia).
+- **Sem a pasta de contratos** (configuração antiga, `contract_version: 1`): vale o que o `workflow.md`
+  do projeto disser e, no que faltar, `<skills_dir>/setup-project/templates/contracts/`. Sugira
+  atualizar com o `setup-project`.
 - Entrada: caminho de um PRD, ID de um item no tracker ou uma descrição. Se for um PRD com
   Open question **bloqueante**, pare e liste-as. Fatiar em cima de dúvida bloqueante gera
   cards errados com cara de certos.
@@ -86,7 +90,7 @@ Leia `references/slicing.md` antes de fatiar. Em resumo:
 
 ## Passo 5: escrever os cards
 
-Use exatamente o formato de `docs/agents/workflow.md` (cabeçalho `[dedalo:card v1]` e as
+Use exatamente o formato do contrato `card` (cabeçalho `[dedalo:card v1]` e as
 cinco seções numeradas: **1 Contexto, 2 Mudança, 3 Critérios de aceite, 4 Testes,
 5 Limites**), com o texto e os títulos no idioma `docs`.
 

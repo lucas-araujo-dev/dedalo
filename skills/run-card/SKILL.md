@@ -1,10 +1,10 @@
 ---
 name: run-card
-description: 'Executa um card de ponta a ponta, em qualquer stack. Trava o card no tracker, cria a branch, escreve os testes primeiro (test-first), implementa, valida com os comandos do projeto, respeita o orçamento de diff, roda attack-local quando a criticidade pede, abre o PR com template e labels e encadeia o watch-pr. Diante de um dos 7 bloqueios catalogados (B1–B7) faz park: salva o estado, avisa e sai limpo. Use quando pedirem para implementar, executar, pegar ou resolver um card, issue ou ticket ("implementa o #123", "pega o próximo card", "resolve ABC-42"), ou para retomar um card parado.'
+description: 'Executa um card de ponta a ponta, em qualquer stack. Trava o card no tracker, cria a branch, escreve os testes primeiro (test-first), implementa, valida com os comandos do projeto, respeita o orçamento de diff, roda attack-local quando a criticidade pede, abre o PR e encadeia o watch-pr. Grava checkpoints para outra sessão continuar de onde parou e, num bloqueio (B1–B7), faz park: salva o estado, avisa e sai limpo. Use quando pedirem para implementar, executar, pegar ou resolver um card, issue ou ticket ("implementa o #123", "pega o próximo card", "faz os próximos 3 cards"), ou para retomar um card parado ou interrompido ("continua o #123").'
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project. O script auxiliar usa bash; sem bash, siga o algoritmo descrito.'
 metadata:
   framework: dedalo
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # run-card
@@ -22,26 +22,57 @@ Leva um card de `ready` a um PR aberto, sem atalhos. Duas ideias guiam tudo:
 Leia `docs/agents/README.md`, `workflow.md`, `tracker.md`, `repo.md`, `review.md`,
 `validation.md` e `observability.md`. Sem `docs/agents/`, pare e ofereça o `setup-project`.
 
-- **Operações:** `tracker.*`, `host.*` e `notify.send` são executadas pelas ligações dos
-  arquivos acima, seguindo "Operações" do `workflow.md`. Não use outra ferramenta por conta
-  própria.
+**Contratos** (`docs/agents/contracts/`): as regras abaixo valem como estão lá, e esta skill não as
+repete.
+
+| Contrato | Leia para |
+| :--- | :--- |
+| `autonomy.md` | Nível de autonomia, trava, checkpoint, retomada e fila. **Antes do passo 1** |
+| `card.md` | Definition of Ready, estados e labels |
+| `blocks.md` | B1–B7 e o protocolo de park |
+| `diff-budget.md` | Passo 8 |
+| `verdicts.md` | Marcadores e veredictos do ataque |
+| `operations.md` | Como executar `tracker.*`, `host.*` e `notify.send`; o que fazer sem uma capacidade |
+
+- **Sem a pasta de contratos** (configuração antiga, `contract_version: 1`): vale o que o `workflow.md`
+  do projeto disser e, no que faltar, `<skills_dir>/setup-project/templates/contracts/`. Sugira
+  atualizar com o `setup-project`.
+- **Operações:** só pelas ligações dos arquivos acima. Não use outra ferramenta por conta própria.
 - **Comandos de validação:** só os de `validation.md`. Exemplos nesta skill são ilustrativos.
-- **Capacidades que faltam** (perguntar, invocar skill, subagente): siga a tabela
-  "Capacidades do agente" do `workflow.md`.
 
 Working tree com mudanças do usuário: **não** faça stash nem descarte por conta própria.
-Pergunte. Em sessão não interativa, faça park em B7.
+Pergunte. Em sessão não interativa, saia com B7 **antes** de travar o card.
+
+## Checkpoints
+
+Ao **entrar** em cada passo a partir do 2, depois de cada commit e depois de cada efeito externo,
+grave o estado (contrato `autonomy`). Com bash:
+
+```bash
+ck() { bash <dir-desta-skill>/scripts/checkpoint.sh "$@"; }   # redefina a cada chamada, se o shell não persiste
+ck start    --card <id> --branch <branch> --base <remote>/<default_branch>          # passo 2, antes de travar
+ck save     --card <id> --step 6 --next "critério 2: fazer passar o teste do cupom vencido"
+ck decision --card <id> --text "<o quê, por quê, como desfazer>"
+ck attempt  --card <id> --key <falha> --text "<hipótese>" --max <max_fix_attempts>   # sai com 2 no limite: B4
+ck resume   --card <id> --stale-minutes <state_stale_minutes>
+```
+
+Sem bash, edite `<state_dir>/<card>.md` no formato do contrato. Um checkpoint custa um segundo; uma
+sessão perdida custa o card inteiro.
 
 ## Passo 1: selecionar e ler o card
 
 - Com ID: `tracker.read`.
 - Sem ID ("pega o próximo"): `tracker.list_ready` e escolha o de maior prioridade, com
   dependências `done` e sem trava.
-- **Retomada:** se o card está `parked` ou tem `[dedalo:park]`, vá para [Retomar](#retomar).
+- **Vários cards**, ou `autonomy: continuous`: siga "Fila e limites" do contrato `autonomy`. Os
+  passos 1 a 12 valem para cada card.
+- **Retomada:** se há estado local do card, se ele está `parked`, ou se está travado com o seu
+  `run_id`, vá para [Retomar](#retomar) antes de qualquer outra coisa.
 
 **Definition of Ready:**
 - as cinco seções existem;
-- os critérios são testáveis;
+- os critérios são testáveis e não se contradizem;
 - as dependências estão `done` (senão **B2**);
 - as âncoras existem.
 
@@ -50,8 +81,8 @@ não acha, ou critério ambíguo/contraditório, é **B1**.
 
 ## Passo 2: travar
 
-Protocolo de trava do `workflow.md`: verificar → travar → reler e confirmar. Trava válida
-de outro é **B7**.
+Verifique a trava (contrato `autonomy`). Se é de outro, **B7**: informe e saia sem tocar no card.
+Senão, crie o checkpoint (`start`), trave com o `run_id` que ele devolveu, releia e confirme.
 
 ## Passo 3: branch e baseline
 
@@ -78,6 +109,9 @@ Se o card exige violar uma MUST, tocar `protected_paths` do `repo.md`, ou adicio
 linguagem, ferramenta ou dependência que o projeto não usa, é **B6**.
 
 ## Passo 5: testes primeiro
+
+Com `autonomy: supervised`, mostre antes o plano (testes por critério, arquivos que vão mudar,
+decisões em aberto) e espere o "ok".
 
 1. Escreva os testes da seção 4 do card, um ou mais por critério de aceite, no framework de
    testes que o projeto já usa, seguindo o arquivo-modelo indicado.
@@ -144,9 +178,10 @@ Se o erro está no critério do card, e não no teste, é **B1**.
 ## Passo 7: validar
 
 Rode as etapas de `validation.md` na ordem de `order`. Para cada falha, diagnostique e
-corrija. Conte as **tentativas por falha distinta**: depois de `max_fix_attempts` (default
-3) tentativas *diferentes* sem progresso na mesma falha, é **B4**. Repetir a mesma correção
-não conta como tentativa nova.
+corrija. Registre cada **tentativa por falha distinta** antes de fazê-la (`checkpoint.sh attempt`):
+depois de `max_fix_attempts` tentativas *diferentes* sem progresso na mesma falha, é **B4**.
+Tentativas de sessões anteriores contam. Repetir a mesma correção não é tentativa nova: leia as
+que já foram registradas antes de escolher a próxima.
 
 Nunca, para ficar verde: pular ou desabilitar teste, afrouxar lint, adicionar supressões, ou
 alterar teste existente para casar com comportamento errado. Se um teste existente está de
@@ -155,69 +190,23 @@ fato errado diante do card, corrija-o e explique no PR. Para os testes novos des
 
 ## Passo 8: orçamento de diff
 
-**Qual teto vale.** `diff_budget_lines` (`repo.md`) é o teto do repositório, e o card pode
-trazer o seu na seção 5:
-
-| Situação | Teto efetivo |
-| :--- | :--- |
-| Card sem teto, ou igual ao do repo | o do repo |
-| Card com teto **menor** | o do card |
-| Card com teto **maior** | o do repo, salvo autorização humana registrada no card (quem e quando) |
-
-`diff_overshoot_pct` se aplica sobre o teto efetivo. Diga no PR qual teto usou quando os dois
-divergem.
-
-**O que conta.** Produção e testes são medidos em separado. Os testes contam para o orçamento,
-a menos que `diff_budget_count_tests: false` no `repo.md` (use `--exclude-tests`). Sem a chave,
-contam.
-
-Com bash disponível:
+Aplique o contrato `diff-budget`: teto efetivo, o que conta, isenções e decisão. Com bash:
 
 ```bash
 bash <dir-desta-skill>/scripts/diff-budget.sh --base <remote>/<default_branch> \
   --budget <teto efetivo> --exclude '<glob>' ...   # um --exclude por item de diff_budget_exclude
 ```
 
-Se os testes do projeto não seguem os nomes comuns, acrescente `--test-glob '<glob>'`
-(`--help` lista os padrões reconhecidos).
-
-Sem bash, aplique o mesmo algoritmo:
-1. `git merge-base <remote>/<default_branch> HEAD`.
-2. `git diff --numstat <merge-base>`: some as linhas adicionadas e removidas. Isso já inclui
-   mudanças não commitadas.
-3. Some as linhas dos arquivos novos não rastreados (`git ls-files --others
-   --exclude-standard`).
-4. Descarte arquivos que casam com `diff_budget_exclude`, e também os binários.
-5. Separe as regressões adversariais (abaixo), que são isentas, e some o resto em dois
-   subtotais: produção e testes.
-6. Compare com o teto efetivo: produção + testes, ou só produção se
-   `diff_budget_count_tests: false`.
-
-**Regressões do `attack-local` são isentas.** Um teste que nasceu de um ataque, sobretudo depois
-de `attack:survived`, é obrigatório, e o autor não escolhe o tamanho dele. Ele fica num arquivo
-próprio com `attack` no nome (`*.attack.test.*`, `*_attack_test.*` ou equivalente da stack; para
-outro padrão, `--attack-glob`) e não entra na conta. Limites da isenção:
-- a correção em código de produção conta normalmente;
-- só entra ali teste com ID de ataque (`A-3`) no nome ou em comentário. Os testes da seção 4 do
-  card nunca vão para esses arquivos;
-- o PR informa o total isento.
-
-**Não compacte para caber.** É proibido apagar linhas em branco, juntar instruções numa linha,
-encurtar nomes, remover comentários úteis ou contornar o formatter para reduzir a contagem.
-Isso piora a leitura, que é justamente o que o orçamento protege. Só reduz de verdade tirar
-escopo, duplicação ou código desnecessário.
-
-Decisão:
-- Dentro do teto: siga.
-- Acima, até `diff_overshoot_pct`: siga, com justificativa no PR.
-- Acima disso: primeiro enxugue (mudança fora do escopo, refactor que pode virar card
-  próprio). Continuou acima, é **B5**. No park, proponha a divisão em cards.
+Acrescente `--exclude-tests` se `diff_budget_count_tests: false`, `--overshoot` se
+`diff_overshoot_pct` não é 10 e `--test-glob '<glob>'` se os testes do projeto não seguem os nomes
+comuns (`--help` lista os padrões). O script sai com 2 acima do limite: enxugue ou é **B5**.
 
 ## Passo 9: auto-review
 
 Releia o diff inteiro (`git diff <merge-base>`) como revisor:
 - cada critério de aceite tem teste correspondente?
 - comandos de verificação das MUST rodam limpos?
+- toda decisão tomada sozinho está registrada no estado?
 - algo fora do escopo, código de debug, TODO sem card, segredo, dado pessoal em log?
 - mensagens, logs e nomes seguem o idioma e o estilo do projeto?
 
@@ -240,6 +229,8 @@ Os testes de regressão que o ataque mantiver entram no diff, mas são isentos d
 
 ## Passo 11: commit, push e PR
 
+Com `autonomy: supervised`, mostre o diff resumido e o corpo do PR e espere o "ok" antes do item 2.
+
 1. Commits na convenção de `repo.md` (`commit_convention`, `commit_example`), no idioma
    `commits`.
 2. `git push -u <remote> <branch>`.
@@ -251,10 +242,11 @@ Os testes de regressão que o ataque mantiver entram no diff, mas são isentos d
      rodando, não a suíte) e **o que pode quebrar** (inclui o que observar após o deploy e como
      reverter);
    - as evidências são obrigatórias: falha antes e verde depois, testes corrigidos no caminho,
-     tamanho do passo 8 (com justificativa se houve estouro) e relatório do `attack-local`. Se o
-     template do time não tem lugar para elas, vão em comentário;
+     tamanho do passo 8 (com justificativa se houve estouro), decisões tomadas sozinho e relatório
+     do `attack-local`. Se o template do time não tem lugar para elas, vão em comentário;
    - nada inventado: link, passo ou conta que você não conhece vira TODO e aparece no resumo final.
-4. Se a branch já tem PR aberto (`host.pr.search`), atualize-o em vez de criar outro. Senão,
+4. Se a branch já tem PR aberto (`host.pr.search`), atualize-o em vez de criar outro. Grave o
+   número no checkpoint (`--pr`) assim que o tiver. Senão,
    `host.pr.create`: base = `default_branch`, título = `pr_title_pattern` com `{title}` curto, no
    imperativo e específico (diz o que mudou, não "ajustes" ou "correções"), labels =
    `pr_labels` (+ `risk:high` se a criticidade é alta), reviewers de `review.md`, draft se
@@ -265,39 +257,45 @@ Os testes de regressão que o ataque mantiver entram no diff, mas são isentos d
 ## Passo 12: encadear o watch-pr
 
 Invoque a skill `watch-pr` com o PR (pelo nome, se o agente suporta; senão leia
-`<skills_dir>/watch-pr/SKILL.md` e siga-o). Se a sessão não puder ficar esperando, termine com
-o PR aberto e diga como retomar: pedir ao agente "watch-pr <PR>".
+`<skills_dir>/watch-pr/SKILL.md` e siga-o). Se a sessão não puder ficar esperando, grave
+`--status waiting`, termine com o PR aberto e diga como retomar: pedir ao agente "watch-pr <PR>".
 
 ## Bloqueios e park
 
-| | Bloqueio | Onde costuma aparecer |
-| :--- | :--- | :--- |
-| B1 | Card não pronto | Passo 1; passo 5 (teste já passa) |
-| B2 | Dependência aberta | Passo 1 |
-| B3 | Base vermelha | Passo 3 |
-| B4 | Não converge | Passos 7 e 10 |
-| B5 | Orçamento estourado | Passo 8 |
-| B6 | Decisão humana exigida | Passos 4 e 6 (migração destrutiva, segredo, contrato público, ferramenta nova); qualquer pergunta em sessão não interativa |
-| B7 | Acesso ou concorrência | Passo 2, push, conflito de rebase, operação sem ligação utilizável |
+Definições e protocolo de park: contrato `blocks`, à risca. Onde cada um costuma aparecer aqui:
 
-Ao bater em um deles, siga **o protocolo de park de `docs/agents/workflow.md`** à risca:
-1. pare;
-2. deixe a árvore limpa (commit WIP + push, se há trabalho útil);
-3. salve o estado em `.agents/state/<card>.md` **e** no card;
-4. mova para `parked` e libere a trava;
-5. notifique;
-6. saia.
+| Bloqueio | Onde |
+| :--- | :--- |
+| B1 | Passo 1; passo 5 (o teste já passa, ou o critério está errado) |
+| B2 | Passo 1 |
+| B3 | Passo 3 |
+| B4 | Passos 7 e 10 |
+| B5 | Passo 8 |
+| B6 | Passos 4 e 6; qualquer pergunta em sessão não interativa |
+| B7 | Passo 2, push, conflito de rebase, operação sem ligação utilizável |
 
 O campo "Para destravar" precisa dizer a decisão ou ação exata que falta. "Precisa de ajuda"
 não serve.
 
 ## Retomar
 
-1. Leia o último `[dedalo:park]` do card e `.agents/state/<card>.md`, se existir.
-2. Confirme que o bloqueio foi resolvido: pergunte ou verifique (dependência mergeada, base
-   verde, decisão registrada no card). Se não foi, informe e saia sem mudar nada.
-3. Trave de novo, faça `git switch` para a branch, `git rebase <remote>/<default_branch>` e
-   continue do passo registrado. Refaça a baseline se a base mudou.
+Siga "Retomada" do contrato `autonomy`, começando por `checkpoint.sh resume`. Só continue com
+`RESUME`, `WAITING` ou `PARKED`, e depois de conferir no host e no tracker o que o script não vê. Se
+a trava foi liberada no park, trave de novo com o mesmo `run_id`.
+
+Antes de refazer um passo, veja se ele já aconteceu:
+
+| Passo no estado | Já aconteceu se | Então |
+| :--- | :--- | :--- |
+| 2 | O card tem `[dedalo:lock]` com o seu `run_id` | Não trave de novo |
+| 5 | A branch tem commit de testes e eles falham pelo motivo certo | Vá para o 6. Não reescreva os testes |
+| 6 | Os testes da seção 4 passam | Vá para o 7 |
+| 10 | Há relatório com `head_sha` igual ao HEAD | Vá para o 11 |
+| 11 | `host.pr.search` acha PR da branch | Atualize-o; confira label, card e comentário um a um |
+| 12 | O PR está aberto | `watch-pr` |
+
+Rode sempre o passo 7 inteiro antes de abrir o PR, mesmo que o estado diga que já passou: a
+validação que vale é a do HEAD atual.
 
 ## Nunca
 
@@ -315,3 +313,6 @@ Uma das duas saídas, nunca um meio-termo:
   `watch-pr` encadeado ou instrução de retomada dada.
 - **Park:** os 6 passos do protocolo cumpridos, working tree limpo, trava liberada e "Para
   destravar" específico.
+
+Nos dois casos, o checkpoint reflete a saída (`waiting` ou `parked`) e o resumo lista as decisões
+tomadas sozinho. Numa fila, vale card por card, e o resumo diz por que ela parou.

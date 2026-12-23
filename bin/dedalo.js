@@ -183,6 +183,12 @@ function install(o, { update = false } = {}) {
       console.log(`  + ${name}: ${action}${o.link ? ' (link)' : ''}${o.dryRun ? ' [dry-run]' : ''}`);
     }
   }
+  if (update && changed > 0) {
+    // update não instala o que falta; sem este aviso, uma skill nova do pacote passa despercebida.
+    const missing = skills.filter((s) => dirs.some((d) => !exists(path.join(d, s)) && skills.some((x) => isDedalo(path.join(d, x)))));
+    if (missing.length) console.log(`\nNo pacote e ainda não instalada(s): ${missing.join(', ')}. Para incluir, rode "${CMD} install" com os mesmos destinos.`);
+    console.log('\nSe docs/agents/workflow.md ainda tem contract_version: 1, peça ao seu agente: "atualiza a configuração do Dédalo".');
+  }
   if (update && changed === 0) console.log(`\nNada para atualizar. Instale primeiro com "${CMD} install".`);
   if (!update && changed > 0 && !o.dryRun) {
     const rel = dirs.map((d) => path.relative(process.cwd(), d) || '.').join(', ');

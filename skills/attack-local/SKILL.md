@@ -4,7 +4,7 @@ description: 'Ataca localmente a mudança atual (branch ou PR) para achar falhas
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute os testes do projeto localmente, e docs/agents/ criado pelo setup-project. Os ataques são escritos no framework de testes que o projeto já usa.'
 metadata:
   framework: dedalo
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # attack-local
@@ -66,8 +66,14 @@ regras, e anote as hipóteses *antes* de reler a implementação ou o histórico
 
 - Diff: `git diff <remote>/<default_branch>...HEAD` (ou a branch do PR indicado).
 - Card (critérios de aceite), PRD (RF/RNF), `instructions.md` aplicáveis e a criticidade.
-- `docs/agents/validation.md` (comandos e serviços locais), `workflow.md` (veredictos,
-  operações, capacidades) e `repo.md`/`tracker.md`/`notify.md` (ligações das operações).
+- `docs/agents/validation.md` (comandos e serviços locais) e `repo.md`/`tracker.md`/`notify.md`
+  (ligações das operações).
+- Contratos em `docs/agents/contracts/`: `verdicts.md` (veredictos e marcadores), `card.md` (formato
+  do `[FIX]`), `diff-budget.md` (isenção das regressões), `blocks.md`, `autonomy.md` e
+  `operations.md`.
+- **Sem a pasta de contratos** (configuração antiga, `contract_version: 1`): vale o que o `workflow.md`
+  do projeto disser e, no que faltar, `<skills_dir>/setup-project/templates/contracts/`. Sugira
+  atualizar com o `setup-project`.
 
 Os exemplos de caminhos e código desta skill são ilustrativos. Os ataques usam a linguagem,
 o framework de testes e as bibliotecas que o projeto já tem.
@@ -113,6 +119,10 @@ Para cada ponto priorizado, escolha técnicas do catálogo em `references/attack
 
 Pare antes se uma rodada não trouxe nada novo. Três rodadas é o teto porque depois disso o
 retorno cai e o custo de CI e de review sobe.
+
+Se há um card, grave um checkpoint por rodada (`checkpoint.sh save --skill attack-local --step R1`),
+com os IDs já decididos no `--next`: uma sessão retomada não repete a rodada inteira. Os worktrees
+em `/tmp` podem ter sumido; recrie-os. Correção de `SURVIVED` que não converge é **B4**.
 
 Antes da R1, **valide o harness** contra um caso sabidamente válido (catálogo § 11). Sem isso, um
 404 por URL errada parece uma defesa que funcionou.
@@ -174,8 +184,8 @@ defeitos distintos esconde trabalho.
    algo que a suíte ainda não cobria. Descarte os redundantes. Os mantidos ficam no diretório
    normal da suíte, num arquivo próprio com `attack` no nome (`<alvo>.attack.test.<ext>`,
    `<alvo>_attack_test.<ext>` ou o equivalente que o runner do projeto descobre), com o ID do
-   ataque no nome do teste. É por esse nome que o orçamento de diff os isenta (`run-card`,
-   passo 8). A isenção não é licença para volume: todo teste mantido vai ser revisado.
+   ataque no nome do teste. É por esse nome que o orçamento de diff os isenta (contrato
+   `diff-budget`). A isenção não é licença para volume: todo teste mantido vai ser revisado.
 2. **SURVIVED da mudança: bloqueia o PR.**
    - No fluxo do `run-card` (antes do PR): devolva os achados. O teste que falha é o teste
      vermelho da correção.
@@ -185,8 +195,8 @@ defeitos distintos esconde trabalho.
      relatório com o novo `head_sha` e só então remova `attack:survived` (`host.pr.label`) e tire
      o PR do draft (`host.pr.ready`), se foi você quem o colocou. Correção sem revalidação não
      desbloqueia. Sem permissão no host, diga isso no resultado: o `watch-pr` remove.
-3. **SURVIVED pré-existente:** `tracker.create` de um card `[FIX]` por causa raiz, no formato de
-   `workflow.md`, com a reprodução como seção 4, label `type:fix`, no estado
+3. **SURVIVED pré-existente:** `tracker.create` de um card `[FIX]` por causa raiz, no formato do
+   contrato `card`, com a reprodução como seção 4, label `type:fix`, no estado
    `fix_cards_state` (default `backlog`, nunca `ready`), para um humano triar.
 4. **Vulnerabilidade de segurança:** se o repo ou o tracker é público, **não** publique os
    detalhes de exploração. Crie o card com descrição mínima ("falha de autorização no

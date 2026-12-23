@@ -1,0 +1,9 @@
+{
+  "name": "loja",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node --check src/cart.js && node --check src/coupons.js && node --check src/orders.js"
+  }
+}
