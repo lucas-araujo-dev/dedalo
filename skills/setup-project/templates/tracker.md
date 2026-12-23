@@ -20,7 +20,7 @@ epic_mechanism: {{epic | parent | milestone | label | none}}
 ## Operações
 
 Ligações testadas no setup. Mais de uma linha para a mesma operação = alternativas em ordem
-de preferência (ver "Operações" em `workflow.md`). Prefira meios que qualquer pessoa do time
+de preferência (ver `contracts/operations.md`). Prefira meios que qualquer pessoa do time
 consegue usar (CLI, API) aos que existem só num agente. `{id}`, `{title}`, `{body_file}`,
 `{text}`, `{state}` e `{label}` são substituídos pelo agente.
 

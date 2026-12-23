@@ -26,7 +26,7 @@ protected_paths: []              # caminhos que sempre exigem decisão humana (B
 
 ## Operações
 
-Ligações testadas no setup (ver "Operações" em `workflow.md`). "PR" aqui vale para pull
+Ligações testadas no setup (ver `contracts/operations.md`). "PR" aqui vale para pull
 request, merge request ou equivalente do host. `{pr}`, `{run}`, `{thread}`, `{comment}`,
 `{body_file}`, `{label}` e `{branch}` são substituídos pelo agente.
 

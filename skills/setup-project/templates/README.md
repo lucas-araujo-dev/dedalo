@@ -1,6 +1,6 @@
 ---
 framework: dedalo
-contract_version: 1
+contract_version: 2
 configured_at: {{YYYY-MM-DD}}
 language:
   conversation: {{idioma com o usuário, ex.: pt-BR}}
@@ -19,13 +19,15 @@ Para redetectar tudo, rode a skill `setup-project`.
 
 | Arquivo | Conteúdo | Lido por |
 | :--- | :--- | :--- |
-| [workflow.md](workflow.md) | Contrato: portabilidade, estados, labels, trava, formato de card, bloqueios B1–B7, veredictos | todas |
-| [tracker.md](tracker.md) | Onde ficam os cards e as operações `tracker.*` | shape-product, plan-cards, run-card, attack-local, watch-pr |
+| [workflow.md](workflow.md) | Valores que o time ajusta (autonomia, limites, pastas) e índice dos contratos | todas |
+| [contracts/](contracts/) | Regras compartilhadas entre as skills: operações, card, autonomia, bloqueios, orçamento de diff, veredictos | cada skill lê só os que usa |
+| [tracker.md](tracker.md) | Onde ficam os cards e as operações `tracker.*` | shape-product, plan-cards, run-card, attack-local, watch-pr, watch-health |
 | [repo.md](repo.md) | Host, branches, commits, PR, merge, orçamento de diff e as operações `host.*` | plan-cards, run-card, attack-local, watch-pr |
 | [review.md](review.md) | Quem revisa, aprovações, rodadas | run-card, watch-pr |
-| [notify.md](notify.md) | Para onde vão os avisos (`notify.send`) | run-card, attack-local, watch-pr |
+| [notify.md](notify.md) | Para onde vão os avisos (`notify.send`) | run-card, attack-local, watch-pr, watch-health |
 | [validation.md](validation.md) | Comandos de validação e baseline | run-card, attack-local, watch-pr |
 | [observability.md](observability.md) | Logs, métricas, traces e convenções | write-rules, run-card |
+| [health.md](health.md) | Provedor, consultas, limites e SLOs de produção (`health.*`) | watch-health, watch-pr |
 
 ## Regras de código
 

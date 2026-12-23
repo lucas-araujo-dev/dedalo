@@ -4,7 +4,7 @@ description: 'Transforma uma ideia bruta num documento de produto (PRD / one-pag
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos. O tracker é opcional (via docs/agents/tracker.md).'
 metadata:
   framework: dedalo
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # shape-product
@@ -105,7 +105,7 @@ O PRD aponta para o épico e o épico aponta para o PRD. Para não precisar de d
 
 1. **Épico.** Se `tracker.md` existe e não é `local`, ofereça criar o item de produto com resumo
    de 3 linhas, link para o PRD e as Open questions bloqueantes. Crie só com o "sim" do usuário,
-   via `tracker.create_epic` (ligação em `tracker.md`; regras em "Operações" do `workflow.md`).
+   via `tracker.create_epic` (ligação em `tracker.md`; regras em `docs/agents/contracts/operations.md`).
    O link já pode ser escrito, porque o caminho é conhecido: use a URL do arquivo na branch
    padrão (`.../<default_branch>/docs/product/<slug>.md`) e avise que ela abre depois que o
    commit chegar lá.
