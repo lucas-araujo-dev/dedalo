@@ -23,10 +23,10 @@ SCENES['setup-project'] = {
       ] },
     { id: 'q', kind: 'gate', x: 300, y: 330, w: 268, h: 62, label: 'uma rodada de perguntas', sub: '3 dúvidas · cada uma com default', at: 5.4, color: 'yellow' },
     { id: 'h', kind: 'pill', x: 330, y: 410, w: 208, h: 40, label: 'time', sub: '', at: 5.6, color: 'ov' },
-    { id: 'docs', kind: 'file', x: 628, y: 104, w: 296, h: 214, label: 'docs/agents/', at: 9.6, color: 'green', fs: 12.5, rowGap: 19.5,
-      rows: ['README.md', 'workflow.md   ← contrato', 'tracker.md', 'repo.md', 'review.md', 'notify.md', 'validation.md', 'observability.md']
+    { id: 'docs', kind: 'file', x: 628, y: 104, w: 296, h: 234, label: 'docs/agents/', at: 9.6, color: 'green', fs: 12.5, rowGap: 19.5,
+      rows: ['README.md', 'workflow.md   ← valores', 'contracts/    ← regras', 'tracker.md', 'repo.md', 'review.md', 'notify.md', 'validation.md', 'observability.md', 'health.md']
         .map((text, i) => ({ text, at: 10.0 + i * 0.22 })) },
-    { id: 'agm', kind: 'file', x: 628, y: 346, w: 296, h: 104, label: 'AGENTS.md', at: 12.2, color: 'peach', fs: 12,
+    { id: 'agm', kind: 'file', x: 628, y: 358, w: 296, h: 100, label: 'AGENTS.md', at: 12.2, color: 'peach', fs: 12,
       rows: [{ text: '<!-- dedalo:start -->', at: 12.5, dim: true }, { text: 'config: docs/agents/README.md', at: 12.7 }, { text: 'CLAUDE.md, GEMINI.md → aqui', at: 12.9 }] },
   ],
   edges: [
@@ -44,7 +44,7 @@ SCENES['setup-project'] = {
   ],
   states: [
     { id: 'q', at: 7.4, sub: 'defaults aceitos', badge: '✓', color: 'green' },
-    { id: 'docs', at: 12.0, badge: '8 arquivos · 0 {{', color: 'green' },
+    { id: 'docs', at: 12.0, badge: '0 {{', color: 'green' },
   ],
   captions: [
     { at: 0, step: 1, text: 'Lê CI, histórico, manifestos e arquivos de agente (só leitura)', focus: ['ci', 'git', 'man', 'own', 'agt'] },
@@ -382,11 +382,66 @@ SCENES['watch-pr'] = {
   ],
 };
 
+// ───────────────────────────── watch-health
+SCENES['watch-health'] = {
+  title: 'watch-health',
+  tagline: 'Confere a produção pelos sinais que importam e dá um veredicto por indicador. Só lê.',
+  duration: 16,
+  nodes: [
+    { id: 'prov', x: 36, y: 112, w: 200, h: 66, label: 'provedor', sub: 'Datadog · New Relic\nCloudWatch · outro', at: 0.3, color: 'blue' },
+    { id: 'cfg', kind: 'file', x: 36, y: 210, w: 200, h: 118, label: 'health.md', at: 0.7, color: 'peach', fs: 12,
+      rows: [{ text: 'consultas', at: 1.0 }, { text: 'limites do time', at: 1.2 }, { text: 'SLOs e janelas', at: 1.4 }] },
+    { id: 'dep', kind: 'pill', x: 36, y: 362, w: 200, h: 44, label: 'deploy v1.8.2', sub: '', fs: 13, at: 0.9, color: 'ov' },
+    { id: 'tab', kind: 'table', x: 290, y: 104, w: 366, h: 216, label: 'atual × baseline', at: 2.4, color: 'mauve', fs: 12.5, rowGap: 34,
+      rows: [
+        { text: 'errors       0,31%  ·  0,28%', at: 3.0, marks: [{ at: 6.4, text: 'OK', color: 'green' }] },
+        { text: 'latency p95  1240 ms · 310 ms', at: 3.4, marks: [{ at: 6.8, text: 'BREACH', color: 'red' }] },
+        { text: 'traffic      607  ·  640 rpm', at: 3.8, marks: [{ at: 7.2, text: 'OK', color: 'green' }] },
+        { text: 'saturation   403 na consulta', at: 4.2, marks: [{ at: 7.6, text: 'UNKNOWN', color: 'yellow' }] },
+        { text: 'SLO burn     3,1 (1h) · 2,8 (5m)', at: 4.6, marks: [{ at: 8.0, text: 'OK', color: 'green' }] },
+      ] },
+    { id: 'ev', x: 290, y: 356, w: 366, h: 62, label: 'evaluate.sh', sub: 'a regra decide, não a impressão', monoLabel: true, at: 5.6, color: 'mauve' },
+    { id: 'ntf', x: 712, y: 112, w: 212, h: 58, label: 'aviso', sub: 'health_breach', at: 10.4, color: 'red' },
+    { id: 'fix', x: 712, y: 206, w: 212, h: 58, label: 'card [FIX]', sub: 'em backlog, sem duplicar', at: 10.8, color: 'peach' },
+    { id: 'unk', x: 712, y: 300, w: 212, h: 58, label: 'o que falta', sub: 'permissão para ler a CPU', at: 11.2, color: 'yellow' },
+    { id: 'hum', kind: 'gate', x: 712, y: 394, w: 212, h: 58, label: 'rollback?', sub: 'uma pessoa decide', at: 12.8, color: 'yellow' },
+  ],
+  edges: [
+    { h: true, from: 'prov', to: 'tab', at: 2.2, color: 'blue' },
+    { h: true, from: 'cfg', to: 'tab', at: 2.4, color: 'peach' },
+    { h: true, from: 'dep', to: 'ev', at: 5.4, color: 'ov', dashed: true },
+    { from: 'tab', to: 'ev', at: 5.4, color: 'mauve' },
+    { h: true, from: 'tab', to: 'ntf', at: 10.2, color: 'red' },
+    { h: true, from: 'tab', to: 'fix', at: 10.6, color: 'peach' },
+    { h: true, from: 'tab', to: 'unk', at: 11.0, color: 'yellow' },
+    { h: true, from: 'ev', to: 'hum', at: 12.6, color: 'yellow', dashed: true },
+  ],
+  tokens: [
+    { h: true, from: 'prov', to: 'tab', at: 2.6, dur: 0.8, label: 'números', color: 'blue' },
+    { h: true, from: 'cfg', to: 'tab', at: 3.0, dur: 0.8, label: 'limites', color: 'peach' },
+    { from: 'tab', to: 'ev', at: 5.6, dur: 0.6, color: 'mauve' },
+    { h: true, from: 'tab', to: 'ntf', at: 10.4, dur: 0.7, color: 'red' },
+  ],
+  states: [
+    { id: 'ev', at: 8.6, sub: 'overall: BREACH', badge: 'BREACH', color: 'red' },
+    { id: 'dep', at: 9.0, label: 'começou 4 min depois', color: 'peach' },
+  ],
+  captions: [
+    { at: 0, step: 1, text: 'Lê as consultas, os limites e os SLOs que o time definiu', focus: ['prov', 'cfg'] },
+    { at: 2.4, step: 2, text: 'Consulta cada sinal em duas janelas: agora e a baseline', focus: ['tab'] },
+    { at: 5.4, step: 3, text: 'Aplica os limites. Consulta que falhou é UNKNOWN, nunca OK', focus: ['tab', 'ev'] },
+    { at: 8.8, step: 4, text: 'Procura o que mudou perto do início, separando fato de hipótese', focus: ['dep'] },
+    { at: 10.2, step: 5, text: 'Avisa, propõe um card e diz o que falta para decidir o UNKNOWN', focus: ['ntf', 'fix', 'unk'] },
+    { at: 12.6, step: 6, text: 'Não mexe em produção: recomenda, e uma pessoa decide', focus: ['hum'] },
+    { at: 14.6, text: 'Um veredicto por indicador, com a evidência ao lado' },
+  ],
+};
+
 // ───────────────────────────── ciclo completo (README)
 SCENES['ciclo'] = {
   title: 'ciclo completo',
-  tagline: 'Sete skills, da ideia ao PR mergeado, ligadas por um contrato versionado no repositório.',
-  duration: 16.5,
+  tagline: 'Oito skills, da ideia à produção, ligadas por um contrato versionado no repositório.',
+  duration: 18.5,
   nodes: [
     { id: 'setup', x: 176, y: 100, w: 300, h: 56, label: 'setup-project', sub: 'contrato em docs/agents/', monoLabel: true, at: 0.2, color: 'blue' },
     { id: 'wr', x: 506, y: 100, w: 300, h: 56, label: 'write-rules', sub: 'regras em instructions.md', monoLabel: true, at: 0.5, color: 'blue' },
@@ -397,7 +452,8 @@ SCENES['ciclo'] = {
     { id: 'al', x: 776, y: 212, w: 148, h: 62, label: 'attack-local', sub: 'ataque local', monoLabel: true, fs: 14, at: 5.6, color: 'red' },
     { id: 'wp', x: 556, y: 350, w: 160, h: 62, label: 'watch-pr', sub: 'review + CI', monoLabel: true, fs: 14, at: 9.4, color: 'mauve' },
     { id: 'done', kind: 'pill', x: 366, y: 358, w: 160, h: 46, label: 'card done', fs: 13, at: 11.0, color: 'green' },
-    { id: 'park', x: 776, y: 350, w: 148, h: 62, label: 'park', sub: 'B1–B7', monoLabel: true, fs: 14, at: 12.6, color: 'ov', dashed: true },
+    { id: 'wh', x: 176, y: 350, w: 160, h: 62, label: 'watch-health', sub: 'após o deploy', monoLabel: true, fs: 14, at: 12.0, color: 'teal' },
+    { id: 'park', x: 776, y: 350, w: 148, h: 62, label: 'park', sub: 'B1–B7', monoLabel: true, fs: 14, at: 14.6, color: 'ov', dashed: true },
   ],
   edges: [
     { from: 'setup', to: 'sp', dashed: true, at: 1.8, color: 'blue' },
@@ -410,8 +466,9 @@ SCENES['ciclo'] = {
     { from: 'al', to: 'rc', pts: [[772, 256], [720, 256]], at: 5.8, color: 'green' },
     { from: 'rc', to: 'wp', at: 9.4, color: 's2' },
     { h: true, from: 'wp', to: 'done', at: 11.0, color: 'green' },
-    { from: 'rc', to: 'park', dashed: true, at: 12.8, color: 'ov' },
-    { h: true, from: 'wp', to: 'park', dashed: true, at: 12.8, color: 'ov' },
+    { h: true, from: 'done', to: 'wh', dashed: true, at: 12.0, color: 'teal' },
+    { from: 'rc', to: 'park', dashed: true, at: 14.8, color: 'ov' },
+    { h: true, from: 'wp', to: 'park', dashed: true, at: 14.8, color: 'ov' },
   ],
   tokens: [
     { h: true, from: 'idea', to: 'sp', at: 2.2, dur: 0.8, label: 'ideia', color: 'peach' },
@@ -424,7 +481,8 @@ SCENES['ciclo'] = {
   ],
   states: [
     { id: 'al', at: 8.2, badge: 'KILLED', color: 'green' },
-    { id: 'done', at: 12.2, badge: '✓', color: 'green' },
+    { id: 'done', at: 12.0, badge: '✓', color: 'green' },
+    { id: 'wh', at: 13.4, badge: 'OK', color: 'green' },
   ],
   captions: [
     { at: 0, step: 1, text: 'Uma vez por repo: o contrato (setup-project) e as regras (write-rules)', focus: ['setup', 'wr'] },
@@ -432,7 +490,8 @@ SCENES['ciclo'] = {
     { at: 3.4, step: 3, text: 'plan-cards fatia o PRD em cards pequenos, com prévia aprovada', focus: ['pc'] },
     { at: 5.4, step: 4, text: 'run-card faz test-first e chama o attack-local quando o risco pede', focus: ['rc', 'al'] },
     { at: 9.4, step: 5, text: 'watch-pr cuida do review e do CI até o merge', focus: ['wp', 'done'] },
-    { at: 12.6, step: 6, text: 'Qualquer bloqueio vira park: estado salvo, aviso e saída limpa', focus: ['park'] },
-    { at: 14.6, text: 'Da ideia ao PR mergeado, com gates de qualidade explícitos' },
+    { at: 12.0, step: 6, text: 'Depois do deploy, watch-health confere a produção: OK, BREACH ou UNKNOWN', focus: ['wh'] },
+    { at: 14.6, step: 7, text: 'Qualquer bloqueio vira park: estado salvo, aviso e saída limpa', focus: ['park'] },
+    { at: 16.8, text: 'Da ideia à produção, com gates de qualidade explícitos' },
   ],
 };

@@ -5,9 +5,9 @@ Agent Skills que levam uma ideia até o PR mergeado: produto, cards, execução 
 [![npm](https://img.shields.io/npm/v/dedalo-cli)](https://www.npmjs.com/package/dedalo-cli)
 [![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-![Diagrama animado do ciclo do Dédalo: setup-project e write-rules preparam o repositório; uma ideia vira PRD no shape-product, cards no plan-cards, PR no run-card (com attack-local quando o risco pede) e merge no watch-pr; qualquer bloqueio vira park](docs/assets/gifs/ciclo.gif)
+![Diagrama animado do ciclo do Dédalo: setup-project e write-rules preparam o repositório; uma ideia vira PRD no shape-product, cards no plan-cards, PR no run-card (com attack-local quando o risco pede) e merge no watch-pr; depois do deploy, watch-health confere a produção; qualquer bloqueio vira park](docs/assets/gifs/ciclo.gif)
 
-São 7 skills ligadas por um contrato versionado no próprio repositório (`docs/agents/`), com gates de qualidade explícitos: prévia aprovada antes de criar cards, teste que falha antes do código, orçamento de diff, ataque local e merge humano por padrão.
+São 8 skills ligadas por um contrato versionado no próprio repositório (`docs/agents/`), com gates de qualidade explícitos: prévia aprovada antes de criar cards, teste que falha antes do código, orçamento de diff, ataque local e merge humano por padrão.
 
 As skills não dependem de modelo, agente, linguagem nem ferramenta. Seguem o formato aberto Agent Skills (`SKILL.md` + recursos), e tudo que é específico do projeto fica em `docs/agents/`, lido em tempo de execução.
 
@@ -35,6 +35,8 @@ A partir daí, peça em linguagem natural. Cada agente aciona a skill pela descr
 | "quebra o PRD do cupom em cards" | `plan-cards` |
 | "implementa o card 412" / "pega o próximo card" | `run-card` → `attack-local` → `watch-pr` |
 | "acompanha o PR 87" | `watch-pr` |
+| "continua o card 412" / "faz os próximos 3 cards" | `run-card` |
+| "o deploy quebrou algo?" / "como está a api?" | `watch-health` |
 
 **Projeto novo, ainda sem código:** `setup-project` → `shape-product` → `plan-cards` (registra o ADR) → `write-rules` (regras a partir do PRD e do ADR, `origin: greenfield`) → `run-card`. Depois do merge do primeiro card, rode `write-rules` de novo para trocar documento por evidência no código.
 
@@ -51,6 +53,7 @@ Cada skill tem uma página com um diagrama animado do processo.
 | 5 | [`run-card`](docs/skills/run-card.md) | Trava, test-first, valida, orçamento de diff, PR com labels, encadeia `watch-pr`; park em B1–B7 | Branch, commits, PR aberto |
 | 6 | [`attack-local`](docs/skills/attack-local.md) | Superfície de ataque + testes adversariais locais (≤ 3 rodadas): KILLED / SURVIVED / INCONCLUSIVE | Testes de regressão, PR bloqueado, cards `[FIX]` |
 | 7 | [`watch-pr`](docs/skills/watch-pr.md) | CI e comentários, responde a todos, corrige em lote, flaky só uma vez, fechamento pós-merge | PR mergeado + card `done` |
+| 8 | [`watch-health`](docs/skills/watch-health.md) | Errors, latency, traffic, saturation e burn de SLO contra a baseline e os limites do time, só leitura | Veredicto `OK` / `BREACH` / `UNKNOWN`, aviso e card `[FIX]` |
 
 A especificação que o agente segue fica em `skills/<nome>/SKILL.md`.
 
@@ -69,6 +72,8 @@ flowchart LR
   A -->|pré-existente| F[cards FIX]
   X -->|PR aberto| W[7 watch-pr]
   W -->|merge| D[card Done]
+  D -. após o deploy .-> H[8 watch-health]
+  H -->|BREACH| F
   X -. B1–B7 .-> K[(park)]
   W -. B3/B4/B7 .-> K
 ```
@@ -79,7 +84,18 @@ flowchart LR
 
 ### O contrato fica no repositório
 
-`docs/agents/workflow.md` define estados, labels, trava, formato de card, bloqueios, veredictos, operações e capacidades. Para customizar, o time edita um arquivo versionado.
+As regras que mais de uma skill usa ficam fora das skills, cada uma num lugar só, em `docs/agents/contracts/`:
+
+| Contrato | Define |
+| :--- | :--- |
+| `operations` | Operações abstratas, capacidades do agente, idioma, stack |
+| `card` | Estados, labels, formato do card, Definition of Ready |
+| `autonomy` | Níveis de autonomia, trava, checkpoint, retomada, fila |
+| `blocks` | Bloqueios B1–B7 e protocolo de park |
+| `diff-budget` | Teto, contagem, isenções e decisão |
+| `verdicts` | Veredictos de ataque e de saúde, marcadores de máquina |
+
+Os valores que o time ajusta (nível de autonomia, limites, pastas) ficam no frontmatter de `docs/agents/workflow.md`. O `SKILL.md` traz só o procedimento. Para customizar, o time edita um arquivo versionado, e o `npm test` do pacote impede que uma skill volte a copiar regra de contrato.
 
 ### Operações abstratas
 
@@ -94,17 +110,30 @@ As skills pedem operações como `tracker.create`, `host.pr.create`, `host.ci.re
 | **Idioma** | Todo texto para humanos segue `language` em `docs/agents/README.md`. Marcadores, IDs, chaves, estados e veredictos não se traduzem, e é isso que mantém a interoperabilidade. |
 | **Modelo** | Nada depende de memória entre sessões nem de "bom senso" implícito: passos numerados, decisões em tabelas, estado em arquivos (`.agents/state/`), marcadores para idempotência e um checklist **"Pronto quando"** verificável no fim de cada skill. |
 
-Os scripts auxiliares (`detect.sh`, `diff-budget.sh`, `github-pr-snapshot.sh`) são atalhos para quem tem bash. Cada skill descreve o algoritmo equivalente para quem não tem.
+Os scripts auxiliares (`detect.sh`, `diff-budget.sh`, `checkpoint.sh`, `github-pr-snapshot.sh`, `evaluate.sh`) são atalhos para quem tem bash. Cada skill descreve o algoritmo equivalente para quem não tem.
 
 ### Bloqueios e park
 
 São 7 bloqueios catalogados: card não pronto (B1), dependência aberta (B2), base vermelha (B3), não converge (B4), orçamento estourado (B5), decisão humana exigida (B6) e acesso ou concorrência (B7). Todos levam ao mesmo **protocolo de park**: árvore limpa, estado salvo no card e em `.agents/state/`, trava liberada, notificação e saída.
+
+### Autonomia, checkpoints e retomada
+
+| `autonomy` | Comportamento |
+| :--- | :--- |
+| `supervised` | Mostra o plano antes do código e o PR antes de abrir |
+| `standard` (padrão) | Vai do card ao PR e só para num bloqueio |
+| `continuous` | Emenda os cards prontos da fila, com teto de cards por execução e de PRs abertos |
+
+Nenhum nível libera merge, ação destrutiva ou caminho protegido. O que o agente decide sozinho fica registrado e aparece no PR.
+
+A cada passo, o `run-card` grava um checkpoint em `.agents/state/`: passo em andamento, próxima ação, decisões e tentativas já feitas. Se a sessão cair, *"continua o card 412"* confere esse estado com o git e segue da mesma branch, sem refazer nem duplicar nada.
 
 ### Outras decisões
 
 - **Ação externa com consentimento.** Criar cards, labels e itens de produto passa por aprovação. As exceções, definidas no contrato, são os comentários de trava e park e os cards `[FIX]` em `backlog`.
 - **Ataque só local.** Nada de staging, produção ou serviços de terceiros.
 - **Merge humano por padrão** (`merge_policy: human`).
+- **Produção só com leitura.** O `watch-health` consulta e recomenda; rollback e afins são de uma pessoa. Sem dado, o veredicto é `UNKNOWN`, nunca `OK`.
 
 ## Instalação
 
@@ -123,9 +152,11 @@ Com o pacote instalado (`npm i -D dedalo-cli` ou `npm i -g dedalo-cli`), o coman
 | Comando | O que faz |
 | :--- | :--- |
 | `npx dedalo-cli install [--agent agents\|claude\|all] [-g] [--dir <p>] [--only a,b] [--link] [--dry-run]` | Instala. Não sobrescreve nada que já exista |
-| `npx dedalo-cli update` | Atualiza só as skills do Dédalo já instaladas |
+| `npx dedalo-cli update` | Atualiza só as skills do Dédalo já instaladas e avisa se o pacote tem alguma nova |
 | `npx dedalo-cli list` | Mostra o que está instalado e se está desatualizado |
 | `npx dedalo-cli uninstall --yes` | Remove só as skills do Dédalo (sem `--yes`, mostra o plano) |
+
+**Vindo da 0.2.0:** rode `update` e depois `install`, que inclui o `watch-health`. Em seguida, peça ao agente *"atualiza a configuração do Dédalo"*: ele separa o `workflow.md` antigo em `contracts/` e preserva o que o time ajustou. Até lá, as skills continuam lendo o arquivo antigo.
 
 O instalador nunca toca numa skill de mesmo nome que não seja do Dédalo (ele reconhece as suas pelo `metadata.framework`) e nunca mexe em `docs/agents/` nem em `instructions.md`.
 
@@ -161,21 +192,24 @@ A pasta `.claude-plugin/` é só um adaptador para o sistema de plugins do Claud
 | 4. PR e code review | `run-card` + `watch-pr` | Template, ≤ 300 linhas, Conventional Comments, merge governado |
 | 5. CI/CD | `watch-pr` (parcial) | Trata o CI do PR. Build, assinatura, SBOM e deploy ficam com a plataforma |
 | 6. Estresse e adversarial | `attack-local` (parcial) | Adversarial e concorrência **locais**. Carga, soak e caos em staging ficam fora |
-| 7. Observabilidade | `write-rules` + `run-card` (parcial) | Instrumentação na mudança. Pós-deploy, SLOs e post-mortems ficam fora |
+| 7. Observabilidade | `write-rules` + `run-card` + `watch-health` (parcial) | Instrumentação na mudança; saúde pós-deploy e burn de SLO. Alertas contínuos e post-mortems ficam fora |
 
-Candidatas a próximas skills: `verify-deploy` (verificação pós-release contra os KPIs do PRD) e `postmortem` (incidente → ações no backlog).
+Candidata a próxima skill: `postmortem` (incidente → ações no backlog).
 
 ## Estrutura
 
 ```
 skills/
-  setup-project/   SKILL.md · scripts/detect.sh · references/{detection,bindings}.md · templates/ (contrato docs/agents/)
+  setup-project/   SKILL.md · scripts/detect.sh · references/{detection,bindings}.md · templates/ (docs/agents/, com contracts/)
   write-rules/     SKILL.md · references/rule-format.md
   shape-product/   SKILL.md · references/prd-template.md
   plan-cards/      SKILL.md · references/slicing.md
-  run-card/        SKILL.md · references/pr-template.md · scripts/diff-budget.sh
+  run-card/        SKILL.md · references/pr-template.md · scripts/{diff-budget,checkpoint}.sh
   attack-local/    SKILL.md · references/attack-catalog.md
   watch-pr/        SKILL.md · scripts/github-pr-snapshot.sh (adaptador opcional)
+  watch-health/    SKILL.md · references/providers.md · scripts/evaluate.sh
+evals/             casos de comportamento, simulador e executor (ver evals/README.md)
+test/              testes dos scripts, do validador, do instalador e dos evals
 docs/
   skills/          uma página por skill, com o diagrama animado
   assets/gifs/     os GIFs
@@ -186,17 +220,20 @@ install.sh         alternativa sem Node
 .claude-plugin/    adaptador opcional de distribuição
 ```
 
-`docs/` fica fora do pacote npm.
+`docs/`, `evals/` e `test/` ficam fora do pacote npm.
 
 ## Para mantenedores
 
 Publicar uma nova versão:
 
 ```bash
-npm test                    # valida frontmatter, limites, versões e referências
+npm test                    # validação, contratos, scripts e checagens dos evals (sem modelo)
+npm run evals               # comportamento com um agente de verdade (tem custo)
 npm version minor           # sobe a versão e sincroniza metadata.version de todas as skills
-npm publish                 # prepublishOnly roda a validação de novo
+npm publish                 # prepublishOnly roda o npm test de novo
 ```
+
+Mudou o texto de uma skill ou de um contrato? Rode os evals dela antes de publicar: [`evals/README.md`](evals/README.md).
 
 Regenerar os GIFs depois de mudar uma skill: edite a cena em `docs/assets/anim/scenes.js` e rode o renderizador. Ele precisa do Google Chrome (ou `CHROME_PATH`) e do ffmpeg.
 
