@@ -4,7 +4,7 @@ description: 'Acompanha um PR (ou merge request) até o merge, em qualquer host.
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project. Inclui um adaptador opcional (bash + gh) para GitHub; outros hosts usam as ligações de docs/agents/repo.md.'
 metadata:
   framework: dedalo
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # watch-pr
@@ -16,16 +16,22 @@ soltos, que disparam dez CIs e dez notificações.
 ## Entradas e estado
 
 - PR: número, URL ou o PR da branch atual.
-- Leia `docs/agents/repo.md`, `review.md`, `validation.md`, `tracker.md`, `notify.md` e
-  `workflow.md`. As correções seguem os `instructions.md` aplicáveis.
-- As operações `host.*`, `tracker.*` e `notify.send` usam as ligações desses arquivos
-  ("Operações" no `workflow.md`).
-- **Estado entre sessões:** `.agents/state/<card>.md`, seção `## watch-pr`, com rodada atual,
-  IDs de comentários já tratados, checks já reexecutados e último SHA visto. Assim, uma sessão
-  retomada (por qualquer agente) não responde nada duas vezes nem reexecuta um flaky pela
-  segunda vez. **Arquivo ausente é o esperado** antes do primeiro ciclo de review: o `run-card`
-  só o cria em caso de park, e esta skill o cria ao fechar a primeira rodada. Comece da rodada 1,
-  sem tratar como erro nem procurar o arquivo em outro lugar.
+- Leia `docs/agents/repo.md`, `review.md`, `validation.md`, `tracker.md`, `notify.md` e o
+  frontmatter de `workflow.md`. As correções seguem os `instructions.md` aplicáveis.
+- Contratos em `docs/agents/contracts/`: `autonomy.md` (checkpoint, retomada, decisões),
+  `blocks.md` (park), `diff-budget.md`, `verdicts.md` (marcadores), `card.md` (estados e labels) e
+  `operations.md` (como executar `host.*`, `tracker.*` e `notify.send`).
+- **Sem a pasta de contratos** (configuração antiga, `contract_version: 1`): vale o que o `workflow.md`
+  do projeto disser e, no que faltar, `<skills_dir>/setup-project/templates/contracts/`. Sugira
+  atualizar com o `setup-project`.
+- **Estado entre sessões:** o mesmo arquivo do `run-card`, `<state_dir>/<card>.md`. Ao começar,
+  grave `--skill watch-pr --step rodada-1 --status running --pr <n>` com
+  `<skills_dir>/run-card/scripts/checkpoint.sh`; ao esperar, `--status waiting`. Mantenha nele a
+  seção `## watch-pr`, com rodada atual, IDs de comentários já tratados, checks já reexecutados e
+  último SHA visto. Assim, uma sessão retomada (por qualquer agente) não responde nada duas vezes
+  nem reexecuta um flaky pela segunda vez. **Arquivo ausente é normal** num PR que não veio do
+  `run-card` ou veio de outra máquina: crie-o (`start`) e reconstrua o que já foi tratado pelos
+  marcadores do PR.
 - Toda resposta sua no PR leva o marcador `<!-- dedalo:reply-to=<comment-id> -->`. Se o host
   não preserva comentários HTML, use uma última linha `[dedalo:reply-to=<comment-id>]`. Antes
   de responder, procure o marcador: ele vale mesmo sem o arquivo de estado.
@@ -85,7 +91,7 @@ Com CI falhando **e** comentários novos, trate os dois na mesma rodada, com um 
      uma decisão e deixe pendente.
 4. **Consolide:** aplique **todas** as correções aceitas juntas, rode a validação
    (`test_focused` + etapas afetadas; tudo, se tocou muita coisa), confira o orçamento de
-   diff (algoritmo do `run-card`, passo 8) e faça **um commit por rodada**, na convenção do
+   diff (contrato `diff-budget`) e faça **um commit por rodada**, na convenção do
    repo. Depois, push.
 5. **Responda a todos** (`host.pr.reply` em threads, `host.pr.comment` nos gerais), no idioma
    `docs`, inclusive praise e nit (um "ajustado" curto basta):
@@ -142,8 +148,8 @@ Com falha:
 1. Logs do que falhou: `host.ci.logs`.
 2. Classifique:
    - **Relacionado ao diff** (o teste toca código alterado, ou a falha reproduz localmente
-     com o comando de `validation.md`): corrija na rodada. As tentativas contam para
-     `max_fix_attempts`, e o limite leva a **B4**.
+     com o comando de `validation.md`): corrija na rodada. Registre cada tentativa
+     (`checkpoint.sh attempt`); o limite `max_fix_attempts` leva a **B4**.
    - **Base quebrada** (a mesma falha aparece na branch padrão): **B3**. Comente no PR,
      `notify.send` (`ci_broken_base`) e faça park.
    - **Suspeita de flaky** (timeout, erro de rede/infra, teste sem relação com o diff, passa
@@ -199,7 +205,7 @@ Depois de confirmar o merge no snapshot:
    que serve para métricas.
 3. Branch: apague a remota se o host não apagou (`delete_branch_after_merge`). Localmente:
    `git switch <default_branch> && git pull && git branch -d <branch>`.
-4. Apague `.agents/state/<card>.md`.
+4. Apague o estado do card (`checkpoint.sh remove --card <id>`).
 5. `notify.send` (`pr_merged`).
 6. Mova de `backlog` para `ready` (`tracker.move`) os cards que só esperavam este: o comentário do
    `plan-cards` diz `aguarda:`, todas as dependências estão `done` e o Definition of Ready está
@@ -207,17 +213,20 @@ Depois de confirmar o merge no snapshot:
    Informe quais cards ficaram desbloqueados e sugira o próximo `run-card`. Se algum
    `instructions.md` tem `review_after` igual a este card, sugira antes o `write-rules`: já há
    código para substituir as regras de documento.
+7. Se `docs/agents/health.md` tem provedor, sugira o `watch-health` para **depois do deploy**, com o
+   que o bloco "O que pode quebrar" do PR mandava observar. Merge não é deploy: não rode agora por
+   conta própria.
 
 ## Park
 
-Mesmos bloqueios e **mesmo protocolo** do `workflow.md`. Aqui os mais comuns são B3
+Bloqueios e protocolo do contrato `blocks`. Aqui os mais comuns são B3
 (base/CI), B4 (review ou correção sem convergir) e B7 (conflito, permissão, operação sem
 ligação). Ao fazer park com PR aberto, converta-o para draft (`host.pr.draft`) e comente no
 PR, além do comentário no card.
 
 ## Pronto quando
 
-- **Terminal "mergeado":** os 6 passos do fechamento feitos.
+- **Terminal "mergeado":** os 7 passos do fechamento feitos.
 - **Terminal "park":** protocolo cumprido, PR em draft com comentário.
 - **Saída por tempo:** estado salvo, todo comentário visto até agora respondido (com
   marcador), nenhum push pendente, e uma instrução clara de retomada.

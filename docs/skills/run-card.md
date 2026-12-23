@@ -9,7 +9,8 @@ Leva um card de `ready` a um PR aberto, em qualquer stack: trava, testes primeir
 ## Quando usar
 
 - Para implementar um card: *"implementa o card 412"*, *"pega o próximo card"*, *"resolve ABC-42"*.
-- Para retomar um card parado (`parked`).
+- Para retomar um card parado (`parked`) ou uma sessão que caiu: *"continua o card 412"*.
+- Para tocar a fila: *"faz os próximos 3 cards"*.
 
 ## Como funciona
 
@@ -20,6 +21,14 @@ Leva um card de `ready` a um PR aberto, em qualquer stack: trava, testes primeir
 5. **Valida e mede o diff.** Roda as etapas de `validation.md` e confere o orçamento de diff (`scripts/diff-budget.sh`).
 6. **Ataca, se precisar.** Com criticidade alta, roda o [`attack-local`](attack-local.md). Um `SURVIVED` volta para a implementação.
 7. **Abre o PR e encadeia o `watch-pr`.** Commits na convenção do repo, PR com template e labels, card em `in_review`.
+
+A cada passo, um checkpoint em `.agents/state/` guarda onde está, o que falta, o que foi decidido sozinho e as tentativas já feitas.
+
+## Autonomia e retomada
+
+- O nível vem de `autonomy` no `docs/agents/workflow.md`: `supervised`, `standard` ou `continuous`. O pedido do usuário pode mudar o nível só daquela vez.
+- Ao retomar, `scripts/checkpoint.sh resume` confere o estado com o git: há outra sessão viva? A branch ainda contém o último commit? Só então continua, na mesma branch e com o mesmo `run_id`.
+- A fila para no teto de cards, no teto de PRs abertos, em dois parks seguidos ou quando a base quebra.
 
 ## O que entrega
 
