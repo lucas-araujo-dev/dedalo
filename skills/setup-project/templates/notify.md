@@ -2,8 +2,8 @@
 channel: {{tracker-comment | pr-comment | chat | email | manual | none}}
 target: {{canal, lista, pessoa ou papel que recebe (manual), ou —}}
 secret_env: {{NOME_DA_VARIAVEL | —}}   # só o NOME da variável; o valor nunca vai para o repo
-events: [parked, pr_opened, pr_merged, attack_survived, ci_broken_base]
-mention_on: [parked, attack_survived]   # eventos que mencionam o responsável humano
+events: [parked, pr_opened, pr_merged, attack_survived, ci_broken_base, health_breach]
+mention_on: [parked, attack_survived, health_breach]   # eventos que mencionam o responsável humano
 ---
 
 # Notificações

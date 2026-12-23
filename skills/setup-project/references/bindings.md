@@ -1,6 +1,7 @@
 # Ligações conhecidas para as operações
 
-Pontos de partida para as tabelas "Operações" de `tracker.md`, `repo.md` e `notify.md`.
+Pontos de partida para as tabelas "Operações" de `tracker.md`, `repo.md` e `notify.md`. As de
+`health.md` estão em `watch-health/references/providers.md`.
 **Teste cada ligação antes de gravar.** CLIs mudam de versão. Ferramenta que não está aqui
 também serve: o que importa é cumprir o contrato da operação. Sem meio automático, use
 `manual`.

@@ -58,7 +58,7 @@ for p in .[!.]* ..?* *; do
 done
 
 section "clis (pistas; a lista não é exaustiva)"
-for c in git gh glab az tea acli jira linear docker podman make just task \
+for c in git gh glab az tea acli jira linear aws newrelic datadog-ci promtool docker podman make just task \
          npm pnpm yarn bun deno node python3 uv poetry pipenv bundle ruby go cargo \
          mvn gradle dotnet mix php composer swift java kotlin; do
   have "$c" && echo "$c"
@@ -153,6 +153,15 @@ if [ -n "$DEP_FILES" ]; then
   grep -HoiE 'opentelemetry[a-z0-9_./@-]*|dd-trace|ddtrace|datadog[a-z0-9_-]*|newrelic|new_relic|elastic-apm|sentry[a-z0-9_/@-]*|rollbar|bugsnag|honeybadger|prom-client|prometheus[a-z0-9_-]*|micrometer|statsd|pino|winston|structlog|lograge|semantic_logger|zerolog|go\.uber\.org/zap|log/slog' \
     $DEP_FILES 2>/dev/null | sort -u | head -30
 fi
+
+section "saúde em produção (provedor e SLOs)"
+exists newrelic.yml config/newrelic.yml newrelic.js newrelic.ini datadog.yaml serverless.yml template.yaml samconfig.toml cdk.json terraform infra
+git grep -IlE 'datadog_monitor|datadog_service_level_objective|newrelic_(nrql_alert_condition|service_level)|aws_cloudwatch_metric_alarm|AWS::CloudWatch::Alarm|ServiceMonitor|PrometheusRule' 2>/dev/null | head -20
+# Só o NOME das variáveis definidas; o valor nunca é impresso.
+echo "--- variáveis de leitura definidas nesta sessão (só nomes)"
+for v in DD_SITE DD_BEARER_TOKEN DD_API_KEY DD_APP_KEY DD_APPLICATION_KEY NEW_RELIC_API_KEY NEW_RELIC_ACCOUNT_ID NEW_RELIC_REGION AWS_PROFILE AWS_REGION PROMETHEUS_URL; do
+  [ -n "${!v:-}" ] && echo "$v"
+done
 
 section "labels do host"
 REMOTE=$(git remote get-url origin 2>/dev/null || true)

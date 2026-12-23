@@ -9,7 +9,8 @@ dashboards: {{onde ficam os painéis, ou none}}
 # Observabilidade
 
 Instrumentação faz parte da mudança, não é etapa posterior. Ao implementar um fluxo novo ou
-alterar um existente, os agentes seguem as convenções abaixo.
+alterar um existente, os agentes seguem as convenções abaixo. Como os sinais são lidos em produção
+(consultas, limites, SLOs) está em `health.md`.
 
 ## Convenções
 
