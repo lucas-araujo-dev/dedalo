@@ -206,8 +206,8 @@ projeto já tem.
 | Java/Kotlin | jqwik | `ExecutorService`, `CountDownLatch` | MockMvc, WebTestClient |
 | Rust | proptest, cargo-fuzz | threads, loom | axum/actix test utils |
 
-Só use bibliotecas que o projeto já tem, ou que sejam dev-only e leves. Adicionar
-dependência nova conta para o diff e pode exigir aprovação (B6 se `instructions.md` proíbe).
+Só use bibliotecas que o projeto já tem. Dependência nova, mesmo dev-only, é decisão humana (**B6**,
+contrato `operations`): sem ela, escreva o ataque com o que o runner oferece.
 
 ## 10. Comportamentos HTTP aceitos por padrão
 

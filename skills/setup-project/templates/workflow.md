@@ -7,12 +7,10 @@ max_open_prs: 3             # PRs de agente abertos ao mesmo tempo antes de a fi
 state_stale_minutes: 60     # estado running mais novo que isso pode ter uma sessão viva
 checkpoint_remote: false    # true em CI, container efêmero ou nuvem: checkpoint também no card
 lock_ttl_hours: 24          # trava mais velha que isso pode ser assumida
-max_fix_attempts: 3         # tentativas distintas antes de B4 (por card, somando as sessões)
+max_fix_attempts: 3         # tentativas distintas antes de B4 (por falha, somando as sessões do card)
 diff_overshoot_pct: 10      # estouro tolerado (com justificativa no PR) antes de B5
 fix_cards_state: backlog    # cards [FIX] gerados por agentes nascem aqui (nunca em Ready)
 state_dir: .agents/state    # estado local de execução (gitignored)
-cards_dir: docs/cards       # usado só quando tracker = local
-product_dir: docs/product
 adr_dir: docs/adr
 ---
 

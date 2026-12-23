@@ -22,7 +22,7 @@ ação e diga quem decide.
 ## Pré-requisitos
 
 - `docs/agents/health.md`: provedor, consultas, limites, SLOs, janelas. Leia também `notify.md`,
-  `tracker.md` e o frontmatter de `workflow.md`.
+  `repo.md` (operações `host.*`), `tracker.md` e o frontmatter de `workflow.md`.
 - Contratos em `docs/agents/contracts/`: `verdicts.md` (o que é `OK`, `BREACH` e `UNKNOWN`),
   `operations.md` (como executar `health.*`, `tracker.*` e `notify.send`), `autonomy.md`
   (decisões, efeito externo não se repete) e `card.md` (só se for abrir card). Sem a pasta, use os
@@ -64,7 +64,7 @@ Para cada indicador do serviço, execute `health.query` nas duas janelas. Leia
 | `latency` | p95 ou p99 | Média esconde a cauda. Não tire média de percentis |
 | `traffic` | Requisições por minuto, mensagens por minuto | Queda é tão grave quanto pico |
 | `saturation` | O recurso que acaba primeiro: CPU, memória, conexões, fila, disco | Um recurso cheio derruba o serviço com os outros folgados |
-| `slo` | Taxa de erro (%) do SLI nas janelas longa e curta | As duas terminam agora; não são períodos separados |
+| `slo` | Taxa de erro (%) do SLI nas janelas longa e curta | As duas terminam no mesmo instante (agora − `ingest_delay_minutes`); não são períodos separados |
 
 **Dado ausente:** registre `null`, nunca `0`. Só vale `0` quando `health.md` diz que a métrica é
 esparsa (só existe quando há erro) **e** o tráfego da mesma janela veio preenchido.

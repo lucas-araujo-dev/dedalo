@@ -55,6 +55,7 @@ Os títulos do modelo padrão seguem o idioma `docs`.
 - **Teste antes e depois:** <!-- comando + trecho da falha (passo 5) e do verde (passo 7) -->
 - **Testes corrigidos no caminho:** <!-- qual, por quê e a fonte do valor certo; ou "nenhum" -->
 - **Tamanho:** <!-- produção, testes e regressões isentas; justificativa se houve estouro -->
+- **Decisões tomadas sozinho:** <!-- o quê, por quê e como desfazer; ou "nenhuma" -->
 - **Ataque local:** <!-- "não aplicável (criticidade baixa)"; ou "ver abaixo", com o relatório do attack-local (marcador e head_sha) logo após esta lista -->
 
 ## Fora de escopo
@@ -110,7 +111,8 @@ carrinho (RF-3). A API aceitava qualquer cupom existente.
 ## 4. Onde ficam as evidências
 
 As outras skills e os revisores contam com elas, seja qual for o template: teste antes e depois,
-testes corrigidos entre o vermelho e o verde (passo 5), tamanho e ataque local.
+testes corrigidos entre o vermelho e o verde (passo 5), tamanho, decisões tomadas sozinho e ataque
+local.
 
 - **O template tem uma seção que serve:** use-a.
 - **Não tem:** não crie seção. Depois de abrir o PR, publique com `host.pr.comment` um comentário

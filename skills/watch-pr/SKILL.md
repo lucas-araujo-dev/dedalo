@@ -69,6 +69,7 @@ JSON. Em outros hosts, componha a partir das ligações de `repo.md`.
 | CI falhando | [CI](#ci) |
 | Comentários novos não tratados | [Review](#review) |
 | Atrás da base com conflito | [Base](#base) |
+| CI verde (ou sem CI configurado), sem `attack:survived`, e PR em draft só por causa de `draft_first` (`repo.md`) ou de um park já destravado | Tire do draft (`host.pr.ready`) |
 | Aprovado + CI verde (ou sem CI configurado) + sem pendências | [Merge](#merge) |
 | Nada novo | [Esperar](#esperar) |
 

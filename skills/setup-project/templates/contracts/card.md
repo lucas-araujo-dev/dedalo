@@ -25,7 +25,7 @@ O nome real de cada estado no tracker está em `tracker.md` (`states:`).
 | Label | Significado | Aplicada por |
 | :--- | :--- | :--- |
 | `agent:wip` | Card travado por um agente | run-card |
-| `agent:parked` | Execução parada; ver comentário de park | run-card / watch-pr |
+| `agent:parked` | Execução parada; ver comentário de park. Sai na retomada | run-card / watch-pr (aplicam e removem) |
 | `agent:pr` | PR aberto por agente | run-card |
 | `attack:survived` | Ataque local encontrou falha na mudança. Sai só após revalidação com 0 SURVIVED da mudança | attack-local (aplica e remove; o watch-pr remove se ele não tiver permissão) |
 | `type:fix` | Card de correção gerado por agente | attack-local / watch-pr / watch-health |

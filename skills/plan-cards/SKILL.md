@@ -18,7 +18,7 @@ chatos de desfazer.
 
 - `docs/agents/` configurado. Sem ele, ofereça rodar `setup-project`. Se o usuário quiser
   seguir assim mesmo, use `tracker: local` e o orçamento de 300 linhas.
-- Leia `docs/agents/README.md` (idioma), o frontmatter de `workflow.md` (`adr_dir`), `tracker.md`
+- Leia `docs/agents/README.md` (idioma), o frontmatter de `workflow.md` (`adr_dir`, `state_dir`), `tracker.md`
   (`states`, `state_mechanism`) e `repo.md` (`diff_budget_lines`, `diff_budget_count_tests`).
 - Contratos em `docs/agents/contracts/`: `card.md` (formato, Definition of Ready, labels),
   `diff-budget.md` (o que conta na estimativa), `operations.md` (como executar `tracker.*` e
@@ -77,9 +77,10 @@ Leia `references/slicing.md` antes de fatiar. Em resumo:
 - **1 card = 1 PR = 1 intenção revisável**, com testes no mesmo card.
 - **Fatias verticais** (um caminho funcionando de ponta a ponta) antes de fatias por camada.
 - **Ordem do grafo:** schema/infra → domínio → interface/integração.
-- **Tamanho:** estime linhas por arquivo, com **produção e testes em separado**. O card precisa
-  caber em `diff_budget_lines` (a soma, ou só produção se `diff_budget_count_tests: false`).
-  S ≤ 100, M ≤ 200, L ≤ orçamento. Acima disso, divida.
+- **Tamanho:** estime linhas por arquivo, com **produção e testes em separado**. A estimativa
+  precisa caber em **80%** de `diff_budget_lines` (a soma, ou só produção se
+  `diff_budget_count_tests: false`), porque estimativas erram para baixo. Acima disso, divida.
+  S ≤ 100, M ≤ 200, L acima de 200.
 - **Helpers de teste cedo:** se vários cards vão precisar do mesmo preparo (subir o app, criar
   registros, relógio controlável), planeje `test/helpers/` (ou o equivalente da stack) num dos
   primeiros cards.
@@ -130,7 +131,7 @@ Peça aprovação explícita. Aceite edições ("junta C3 e C4", "tira o C6") e 
 de novo se a mudança for estrutural.
 
 Sem sessão interativa (sem como receber o "sim"): grave a prévia em
-`.agents/state/plan-<slug>.md`, informe o caminho e encerre **sem criar nada**.
+`<state_dir>/plan-<slug>.md`, informe o caminho e encerre **sem criar nada**.
 
 ## Passo 7: criar
 

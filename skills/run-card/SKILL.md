@@ -37,7 +37,8 @@ repete.
 - **Sem a pasta de contratos** (configuração antiga, `contract_version: 1`): vale o que o `workflow.md`
   do projeto disser e, no que faltar, `<skills_dir>/setup-project/templates/contracts/`. Sugira
   atualizar com o `setup-project`.
-- **Operações:** só pelas ligações dos arquivos acima. Não use outra ferramenta por conta própria.
+- **Operações:** só pelas ligações dos arquivos acima. Outra ferramenta, só com o "ok" do
+  usuário (contrato `operations`).
 - **Comandos de validação:** só os de `validation.md`. Exemplos nesta skill são ilustrativos.
 
 Working tree com mudanças do usuário: **não** faça stash nem descarte por conta própria.
@@ -51,7 +52,7 @@ grave o estado (contrato `autonomy`). Com bash:
 ```bash
 ck() { bash <dir-desta-skill>/scripts/checkpoint.sh "$@"; }   # redefina a cada chamada, se o shell não persiste
 ck start    --card <id> --branch <branch> --base <remote>/<default_branch>          # passo 2, antes de travar
-ck save     --card <id> --step 6 --next "critério 2: fazer passar o teste do cupom vencido"
+ck save     --card <id> --skill run-card --step 6 --next "critério 2: fazer passar o teste do cupom vencido"   # --skill: o attack-local troca esse campo
 ck decision --card <id> --text "<o quê, por quê, como desfazer>"
 ck attempt  --card <id> --key <falha> --text "<hipótese>" --max <max_fix_attempts>   # sai com 2 no limite: B4
 ck resume   --card <id> --stale-minutes <state_stale_minutes>
@@ -283,11 +284,14 @@ Siga "Retomada" do contrato `autonomy`, começando por `checkpoint.sh resume`. S
 `RESUME`, `WAITING` ou `PARKED`, e depois de conferir no host e no tracker o que o script não vê. Se
 a trava foi liberada no park, trave de novo com o mesmo `run_id`.
 
+Única exceção: `DIVERGED` porque a branch não existe, com o estado no passo 2 ou 3. A sessão caiu antes
+de criá-la; siga o que o contrato diz para esse caso.
+
 Antes de refazer um passo, veja se ele já aconteceu:
 
 | Passo no estado | Já aconteceu se | Então |
 | :--- | :--- | :--- |
-| 2 | O card tem `[dedalo:lock]` com o seu `run_id` | Não trave de novo |
+| 2 | O card tem `[dedalo:lock]` com o seu `run_id` | Não trave de novo. Vá para o 3 |
 | 5 | A branch tem commit de testes e eles falham pelo motivo certo | Vá para o 6. Não reescreva os testes |
 | 6 | Os testes da seção 4 passam | Vá para o 7 |
 | 10 | Há relatório com `head_sha` igual ao HEAD | Vá para o 11 |

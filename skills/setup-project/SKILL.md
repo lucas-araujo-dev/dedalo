@@ -156,7 +156,8 @@ regras ficam em `contracts/`.
 2. Copie os templates de `contracts/` e aplique cada customização no arquivo da regra
    correspondente. Na dúvida se algo é customização, preserve e pergunte.
 3. Reescreva o `workflow.md` com o template novo, mantendo os valores do frontmatter antigo e
-   acrescentando as chaves novas com o default.
+   acrescentando as chaves novas com o default. `cards_dir` e `product_dir` deixaram de existir (as
+   pastas são `docs/cards` e `docs/product`): não as leve e, se o valor era outro, avise no item 4.
 4. Mostre a lista "customização → onde foi parar" junto com o diff. Nada do time some em silêncio.
 
 Estados em `.agents/state/` no formato antigo (sem `dedalo_state`) continuam legíveis: o `run-card`
@@ -186,7 +187,7 @@ os lê à mão.
    aponta para o `AGENTS.md`, sem duplicar conteúdo (cópias divergem). Use o mecanismo de
    inclusão do agente quando houver (ver `references/detection.md` § Agentes). Não crie
    arquivos de agentes que o time não usa.
-3. Adicione `.agents/state/` ao `.gitignore`.
+3. Adicione o `state_dir` do `workflow.md` (padrão `.agents/state/`) ao `.gitignore`.
 4. Crie as labels faltantes, se autorizado (`host.label.create`; cores em
    `references/detection.md` § 6). Com `state_mechanism: label`, isso inclui as de estado:
    `status:backlog`, `status:ready`, `status:in-progress`, `status:in-review` e `status:parked`.
