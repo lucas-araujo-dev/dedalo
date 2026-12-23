@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dédalo animações</title>
+<style>
+  html, body { margin: 0; background: #11111b; }
+  svg { display: block; }
+  text { font-family: 'Ubuntu Sans', 'DejaVu Sans', sans-serif; white-space: pre; }
+  .mono { font-family: 'Ubuntu Sans Mono', 'DejaVu Sans Mono', monospace; }
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"></svg>
+<script src="scenes.js"></script>
+<script>
+const C = {
+  bg: '#1e1e2e', mantle: '#181825', crust: '#11111b', s0: '#313244', s1: '#45475a', s2: '#585b70',
+  ov: '#7f849c', sub: '#a6adc8', text: '#cdd6f4', mauve: '#cba6f7', blue: '#89b4fa', green: '#a6e3a1',
+  red: '#f38ba8', yellow: '#f9e2af', peach: '#fab387', teal: '#94e2d5', sky: '#89dceb',
+};
+const col = (c) => C[c] || c || C.blue;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (p) => { p = clamp(p); return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const appear = (t, at, d = 0.45) => (at === undefined ? 1 : ease((t - at) / d));
+
+function latest(list, t) {
+  let cur = null;
+  for (const s of list || []) if (s.at <= t && (!cur || s.at >= cur.at)) cur = s;
+  return cur;
+}
+
+function nodeState(scene, n, t) {
+  const st = { label: n.label, sub: n.sub, color: n.color, badge: null, badgeColor: null, dim: false };
+  for (const s of (scene.states || []).filter((s) => s.id === n.id && s.at <= t).sort((a, b) => a.at - b.at)) {
+    if (s.label !== undefined) st.label = s.label;
+    if (s.sub !== undefined) st.sub = s.sub;
+    if (s.color !== undefined) st.color = s.color;
+    if (s.badge !== undefined) { st.badge = s.badge; st.badgeColor = s.badgeColor || s.color || 'green'; st.badgeAt = s.at; }
+  }
+  return st;
+}
+
+function lines(x, y, str, size, fill, cls = '', anchor = 'start', weight = 400, lh = 1.25) {
+  return String(str).split('\n').map((ln, i) =>
+    `<text x="${x}" y="${y + i * size * lh}" font-size="${size}" fill="${fill}" class="${cls}" text-anchor="${anchor}" font-weight="${weight}">${esc(ln)}</text>`).join('');
+}
+
+function renderNode(scene, n, t, focus) {
+  const a = appear(t, n.at);
+  if (a <= 0) return '';
+  const st = nodeState(scene, n, t);
+  const c = col(st.color);
+  const isFocus = focus.includes(n.id);
+  const dy = (1 - a) * 10;
+  let g = `<g opacity="${a}" transform="translate(0 ${dy})">`;
+  const { x, y, w, h } = n;
+  const kind = n.kind || 'box';
+  const r = kind === 'pill' ? h / 2 : 10;
+  if (kind === 'zone') {
+    g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="${c}" stroke-opacity="0.55" stroke-dasharray="6 6" stroke-width="1.5"/>`;
+    g += `<rect x="${x + 16}" y="${y - 11}" width="${n.label.length * 7 + 20}" height="22" rx="11" fill="${C.bg}" stroke="${c}" stroke-opacity="0.55"/>`;
+    g += lines(x + 26, y + 4, n.label, 12, c, 'mono');
+    return g + '</g>';
+  }
+  if (isFocus) g += `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="${r + 4}" fill="${c}" opacity="0.12"/>`;
+  const dash = kind === 'gate' || n.dashed ? 'stroke-dasharray="7 5"' : '';
+  const fill = kind === 'file' || kind === 'table' ? C.mantle : C.s0;
+  g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${c}" stroke-width="${isFocus ? 2.2 : 1.4}" stroke-opacity="${isFocus ? 1 : 0.7}" ${dash}/>`;
+
+  if (kind === 'file' || kind === 'table') {
+    // cabeçalho
+    g += `<path d="M${x} ${y + 10} a10 10 0 0 1 10 -10 h${w - 20} a10 10 0 0 1 10 10 v20 h-${w} z" fill="${c}" opacity="0.16"/>`;
+    const icon = kind === 'file' ? '▤ ' : '';
+    g += lines(x + 12, y + 20, icon + st.label, 13, c, 'mono', 'start', 600);
+    let ry = y + 50;
+    for (const row of n.rows || []) {
+      const ra = appear(t, row.at, 0.35);
+      if (ra > 0) {
+        const m = latest(row.marks, t);
+        const rc = row.color ? col(row.color) : C.text;
+        g += `<g opacity="${ra}" transform="translate(${(1 - ra) * -8} 0)">`;
+        g += lines(x + 12 + (row.indent || 0), ry, row.text, n.fs || 12.5, row.dim ? C.ov : rc, 'mono');
+        if (m) {
+          const ma = appear(t, m.at, 0.3);
+          g += `<g opacity="${ma}">` + lines(x + w - 12, ry, m.text, n.fs || 12.5, col(m.color), 'mono', 'end', 700) + '</g>';
+        }
+        g += '</g>';
+      }
+      ry += row.gap || n.rowGap || 21;
+    }
+  } else {
+    const hasSub = st.sub !== undefined && st.sub !== null && st.sub !== '';
+    const labelLines = String(st.label).split('\n').length;
+    const subLines = hasSub ? String(st.sub).split('\n').length : 0;
+    const ls = n.fs || 15;
+    const total = labelLines * ls * 1.2 + (hasSub ? 6 + subLines * 12 * 1.25 : 0);
+    let ty = y + h / 2 - total / 2 + ls * 0.95;
+    const cx = x + w / 2;
+    if (kind === 'gate') g += lines(x + 14, y + 20, '⏸', 13, c, '', 'start', 700);
+    g += lines(cx, ty, st.label, ls, C.text, n.monoLabel ? 'mono' : '', 'middle', 600, 1.2);
+    if (hasSub) g += lines(cx, ty + labelLines * ls * 1.2 - ls * 0.2 + 8, st.sub, 12, n.subColor ? col(n.subColor) : C.sub, 'mono', 'middle');
+  }
+  if (st.badge) {
+    const ba = appear(t, st.badgeAt, 0.3);
+    const bc = col(st.badgeColor);
+    const bw = Math.max(24, st.badge.length * 7.4 + 16);
+    const bx = x + w - bw + 8, by = y - 11;
+    g += `<g opacity="${ba}"><rect x="${bx}" y="${by}" width="${bw}" height="22" rx="11" fill="${bc}"/>`;
+    g += lines(bx + bw / 2, by + 15.5, st.badge, 12, C.crust, 'mono', 'middle', 700) + '</g>';
+  }
+  return g + '</g>';
+}
+
+function anchor(n, toward) {
+  // ponto na borda do retângulo n na direção do centro de toward
+  const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
+  const tx = toward.x, ty = toward.y;
+  const dx = tx - cx, dy = ty - cy;
+  if (!dx && !dy) return { x: cx, y: cy };
+  const sx = (n.w / 2 + 4) / Math.abs(dx || 1e-9), sy = (n.h / 2 + 4) / Math.abs(dy || 1e-9);
+  const s = Math.min(sx, sy);
+  return { x: cx + dx * s, y: cy + dy * s };
+}
+
+function edgeGeom(scene, e) {
+  if (e.pts) {
+    const [p1, p2] = e.pts.map(([x, y]) => ({ x, y }));
+    return { p1, p2, len: Math.hypot(p2.x - p1.x, p2.y - p1.y) };
+  }
+  const A = scene.byId[e.from], B = scene.byId[e.to];
+  if (e.h) {
+    // horizontal: sai da lateral de A e chega na lateral de B na mesma altura (limitada a B)
+    const ay = A.y + A.h / 2;
+    const by = clamp(ay, B.y + 14, B.y + B.h - 14);
+    const right = B.x > A.x;
+    const p1 = { x: right ? A.x + A.w + 4 : A.x - 4, y: ay };
+    const p2 = { x: right ? B.x - 4 : B.x + B.w + 4, y: by };
+    return { p1, p2, len: Math.hypot(p2.x - p1.x, p2.y - p1.y) };
+  }
+  const ca = { x: A.x + A.w / 2 + (e.fromDx || 0), y: A.y + A.h / 2 + (e.fromDy || 0) };
+  const cb = { x: B.x + B.w / 2 + (e.toDx || 0), y: B.y + B.h / 2 + (e.toDy || 0) };
+  const p1 = anchor({ ...A, x: A.x + (e.fromDx || 0), y: A.y + (e.fromDy || 0) }, cb);
+  const p2 = anchor({ ...B, x: B.x + (e.toDx || 0), y: B.y + (e.toDy || 0) }, ca);
+  return { p1, p2, len: Math.hypot(p2.x - p1.x, p2.y - p1.y) };
+}
+
+function renderEdge(scene, e, t) {
+  const a = appear(t, e.at, 0.55);
+  if (a <= 0) return '';
+  const { p1, p2, len } = edgeGeom(scene, e);
+  const c = col(e.color || 's2');
+  const dash = e.dashed ? 'stroke-dasharray="5 6"' : `stroke-dasharray="${len}" stroke-dashoffset="${len * (1 - a)}"`;
+  const op = e.dashed ? a * 0.9 : 1;
+  let g = `<g opacity="${op}"><line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${c}" stroke-width="1.6" ${dash} marker-end="${a > 0.95 || e.dashed ? `url(#arr-${e.color || 's2'})` : ''}"/>`;
+  if (e.label) {
+    const mx = (p1.x + p2.x) / 2 + (e.lx || 0), my = (p1.y + p2.y) / 2 + (e.ly || -6);
+    g += `<g opacity="${a}">` + lines(mx, my, e.label, 11.5, C.ov, 'mono', 'middle') + '</g>';
+  }
+  return g + '</g>';
+}
+
+function renderToken(scene, k, t) {
+  const dur = k.dur || 1.1;
+  if (t < k.at || t > k.at + dur + 0.25) return '';
+  const e = { pts: k.pts, h: k.h, from: k.from, to: k.to, fromDx: k.fromDx, fromDy: k.fromDy, toDx: k.toDx, toDy: k.toDy };
+  const { p1, p2 } = edgeGeom(scene, e);
+  const p = ease((t - k.at) / dur);
+  const x = p1.x + (p2.x - p1.x) * p, y = p1.y + (p2.y - p1.y) * p;
+  const fade = t > k.at + dur ? 1 - (t - k.at - dur) / 0.25 : clamp((t - k.at) / 0.15);
+  const c = col(k.color || 'mauve');
+  if (!k.label) return `<circle cx="${x}" cy="${y}" r="6" fill="${c}" opacity="${fade}"/>`;
+  const w = k.label.length * 7.2 + 18;
+  return `<g opacity="${fade}"><rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="11" fill="${c}"/>` +
+    lines(x, y + 4.5, k.label, 12, C.crust, 'mono', 'middle', 700) + '</g>';
+}
+
+function markers() {
+  return `<defs>${Object.keys(C).map((k) => `<marker id="arr-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${C[k]}"/></marker>`).join('')}</defs>`;
+}
+
+function render(scene, t) {
+  scene.byId = scene.byId || Object.fromEntries(scene.nodes.map((n) => [n.id, n]));
+  const cap = latest(scene.captions, t);
+  const focus = cap && cap.focus ? cap.focus : [];
+  let s = markers();
+  s += `<rect width="960" height="540" fill="${C.crust}"/>`;
+  s += `<rect x="8" y="8" width="944" height="524" rx="18" fill="${C.bg}" stroke="${C.s0}"/>`;
+  // cabeçalho
+  s += lines(36, 46, 'Dédalo', 13, C.mauve, 'mono', 'start', 700);
+  s += lines(97, 46, '/', 13, C.ov, 'mono');
+  s += lines(112, 46, scene.title, 20, C.text, 'mono', 'start', 700);
+  s += lines(36, 68, scene.tagline, 13, C.sub);
+  const chip = 'exemplo ilustrativo';
+  s += `<rect x="${924 - chip.length * 7.2 - 24}" y="30" width="${chip.length * 7.2 + 24}" height="24" rx="12" fill="none" stroke="${C.s2}"/>`;
+  s += lines(924 - (chip.length * 7.2 + 24) / 2, 46, chip, 12, C.ov, 'mono', 'middle');
+  s += `<line x1="28" y1="84" x2="932" y2="84" stroke="${C.s0}"/>`;
+  // cena
+  for (const n of scene.nodes.filter((n) => n.kind === 'zone')) s += renderNode(scene, n, t, focus);
+  for (const e of scene.edges || []) s += renderEdge(scene, e, t);
+  for (const n of scene.nodes.filter((n) => n.kind !== 'zone')) s += renderNode(scene, n, t, focus);
+  for (const k of scene.tokens || []) s += renderToken(scene, k, t);
+  // legenda
+  s += `<line x1="28" y1="470" x2="932" y2="470" stroke="${C.s0}"/>`;
+  if (cap) {
+    const a = appear(t, cap.at, 0.35);
+    const steps = scene.captions.filter((c) => c.step).length;
+    s += `<g opacity="${a}">`;
+    if (cap.step) {
+      const tag = `${cap.step}/${steps}`;
+      s += `<rect x="36" y="487" width="${tag.length * 8 + 20}" height="26" rx="13" fill="${C.mauve}"/>`;
+      s += lines(36 + (tag.length * 8 + 20) / 2, 505, tag, 13, C.crust, 'mono', 'middle', 700);
+      s += lines(36 + tag.length * 8 + 34, 506, cap.text, 16, C.text);
+    } else {
+      s += `<rect x="36" y="487" width="26" height="26" rx="13" fill="${C.green}"/>`;
+      s += lines(49, 505, '✓', 14, C.crust, '', 'middle', 700);
+      s += lines(74, 506, cap.text, 16, C.green, '', 'start', 600);
+    }
+    s += '</g>';
+  }
+  const prog = clamp(t / scene.duration);
+  s += `<rect x="28" y="523" width="904" height="3" rx="1.5" fill="${C.s0}"/><rect x="28" y="523" width="${904 * prog}" height="3" rx="1.5" fill="${C.mauve}"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+
+window.renderScene = (name, t) => render(window.SCENES[name], t);
+window.sceneInfo = (name) => ({ duration: window.SCENES[name].duration, hold: window.SCENES[name].hold || 3 });
+const q = new URLSearchParams(location.search);
+if (q.get('scene')) render(window.SCENES[q.get('scene')], parseFloat(q.get('t') || '999'));
+</script>
+</body>
+</html>
