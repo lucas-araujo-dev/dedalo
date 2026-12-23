@@ -4,7 +4,7 @@ description: 'Executa um card de ponta a ponta, em qualquer stack. Trava o card 
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project. O script auxiliar usa bash; sem bash, siga o algoritmo descrito.'
 metadata:
   framework: dedalo
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # run-card
