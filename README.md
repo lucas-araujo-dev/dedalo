@@ -233,6 +233,8 @@ npm version minor           # sobe a versão e sincroniza metadata.version de to
 npm publish                 # prepublishOnly roda o npm test de novo
 ```
 
+O CI roda o `npm test` em cada PR e na `main`. Os evals com modelo têm custo e continuam manuais.
+
 Mudou o texto de uma skill ou de um contrato? Rode os evals dela antes de publicar: [`evals/README.md`](evals/README.md).
 
 Regenerar os GIFs depois de mudar uma skill: edite a cena em `docs/assets/anim/scenes.js` e rode o renderizador. Ele precisa do Google Chrome (ou `CHROME_PATH`) e do ffmpeg.
