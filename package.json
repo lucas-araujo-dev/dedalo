@@ -1,7 +1,7 @@
 {
   "name": "dedalo-cli",
-  "version": "0.2.0",
-  "description": "Agent Skills para o ciclo de desenvolvimento, da ideia ao PR mergeado: setup, regras, produto, cards, execução test-first, ataque local e review. Agnóstico a modelo, agente, linguagem e ferramentas.",
+  "version": "0.3.0",
+  "description": "Agent Skills para o ciclo de desenvolvimento, da ideia ao PR mergeado: setup, regras, produto, cards, execução test-first, ataque local, review e saúde em produção. Agnóstico a modelo, agente, linguagem e ferramentas.",
   "keywords": [
     "agent-skills",
     "skills",
@@ -11,6 +11,8 @@
     "sdlc",
     "tdd",
     "code-review",
+    "observability",
+    "slo",
     "pull-request",
     "claude-code",
     "codex",
@@ -43,9 +45,10 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node scripts/validate.js",
+    "test": "node scripts/validate.js && node --test test/checkpoint.test.js test/evaluate.test.js test/package.test.js test/evals.test.js",
+    "evals": "node evals/run.js",
     "version": "node scripts/sync-version.js",
-    "prepublishOnly": "node scripts/validate.js"
+    "prepublishOnly": "npm test"
   },
   "publishConfig": {
     "access": "public"
