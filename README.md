@@ -1,12 +1,61 @@
 # Dédalo
 
-Framework de **Agent Skills** que automatiza o ciclo de desenvolvimento, da ideia ao PR
-mergeado. São 7 skills encadeadas por um contrato versionado no próprio repositório
-(`docs/agents/`), com portões de qualidade explícitos.
+Agent Skills que levam uma ideia até o PR mergeado: produto, cards, execução test-first, ataque local e review.
 
-As skills são **agnósticas a modelo, agente, linguagem e ferramentas**. Seguem o formato
-aberto Agent Skills (`SKILL.md` + recursos), e tudo que é específico de um projeto ou
-ambiente fica em `docs/agents/`, resolvido em tempo de execução.
+[![npm](https://img.shields.io/npm/v/dedalo-cli)](https://www.npmjs.com/package/dedalo-cli)
+[![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+
+![Diagrama animado do ciclo do Dédalo: setup-project e write-rules preparam o repositório; uma ideia vira PRD no shape-product, cards no plan-cards, PR no run-card (com attack-local quando o risco pede) e merge no watch-pr; qualquer bloqueio vira park](docs/assets/gifs/ciclo.gif)
+
+São 7 skills ligadas por um contrato versionado no próprio repositório (`docs/agents/`), com gates de qualidade explícitos: prévia aprovada antes de criar cards, teste que falha antes do código, orçamento de diff, ataque local e merge humano por padrão.
+
+As skills não dependem de modelo, agente, linguagem nem ferramenta. Seguem o formato aberto Agent Skills (`SKILL.md` + recursos), e tudo que é específico do projeto fica em `docs/agents/`, lido em tempo de execução.
+
+## Início rápido
+
+Requisitos: um agente que leia e escreva arquivos e execute comandos, num repositório **git**. O instalador precisa de Node ≥ 18.
+
+```bash
+npx dedalo-cli install
+```
+
+Depois, peça ao seu agente:
+
+```text
+configura o Dédalo neste repo
+```
+
+A partir daí, peça em linguagem natural. Cada agente aciona a skill pela descrição, e agentes com comandos de barra também aceitam o nome direto.
+
+| Você pede | Skill |
+| :--- | :--- |
+| "configura o Dédalo neste repo" | `setup-project` |
+| "extrai as regras do módulo payments" | `write-rules` |
+| "quero permitir cupom de desconto no checkout" | `shape-product` |
+| "quebra o PRD do cupom em cards" | `plan-cards` |
+| "implementa o card 412" / "pega o próximo card" | `run-card` → `attack-local` → `watch-pr` |
+| "acompanha o PR 87" | `watch-pr` |
+
+**Projeto novo, ainda sem código:** `setup-project` → `shape-product` → `plan-cards` (registra o ADR) → `write-rules` (regras a partir do PRD e do ADR, `origin: greenfield`) → `run-card`. Depois do merge do primeiro card, rode `write-rules` de novo para trocar documento por evidência no código.
+
+## As skills
+
+Cada skill tem uma página com um diagrama animado do processo.
+
+| # | Skill | O que faz | Saída principal |
+| :--- | :--- | :--- | :--- |
+| 1 | [`setup-project`](docs/skills/setup-project.md) | Detecta tracker, repo, reviewers, notificador, validação, labels, observabilidade e idioma; liga cada operação a um meio disponível; uma rodada de perguntas | `docs/agents/*.md` + bloco no `AGENTS.md` |
+| 2 | [`write-rules`](docs/skills/write-rules.md) | Lê o código, mede os padrões e grava regras imperativas e verificáveis, com criticidade; em repo sem código, parte do PRD e do ADR | `instructions.md` (raiz e/ou módulo) |
+| 3 | [`shape-product`](docs/skills/shape-product.md) | Entrevista proporcional à ambiguidade, sem inventar respostas | `docs/product/<slug>.md` (+ item no tracker) |
+| 4 | [`plan-cards`](docs/skills/plan-cards.md) | Varredura anti-redundância, fatiamento por tamanho de PR, prévia obrigatória | Cards com 5 seções e âncoras `file:line` |
+| 5 | [`run-card`](docs/skills/run-card.md) | Trava, test-first, valida, orçamento de diff, PR com labels, encadeia `watch-pr`; park em B1–B7 | Branch, commits, PR aberto |
+| 6 | [`attack-local`](docs/skills/attack-local.md) | Superfície de ataque + testes adversariais locais (≤ 3 rodadas): KILLED / SURVIVED / INCONCLUSIVE | Testes de regressão, PR bloqueado, cards `[FIX]` |
+| 7 | [`watch-pr`](docs/skills/watch-pr.md) | CI e comentários, responde a todos, corrige em lote, flaky só uma vez, fechamento pós-merge | PR mergeado + card `done` |
+
+A especificação que o agente segue fica em `skills/<nome>/SKILL.md`.
+
+<details>
+<summary>Fluxo em Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -24,48 +73,38 @@ flowchart LR
   W -. B3/B4/B7 .-> K
 ```
 
-## As skills
+</details>
 
-| # | Skill | Faz | Saída principal |
-| :--- | :--- | :--- | :--- |
-| 1 | [`setup-project`](skills/setup-project/SKILL.md) | Detecta tracker, repo, reviewer, notifier, validação, labels, observabilidade e idioma; liga as operações aos meios disponíveis; uma rodada de perguntas | `docs/agents/*.md` + bloco em `AGENTS.md` (e nos demais arquivos de agente) |
-| 2 | [`write-rules`](skills/write-rules/SKILL.md) | Lê o código, mede padrões e grava regras imperativas e verificáveis, com criticidade | `instructions.md` (raiz e/ou módulo) |
-| 3 | [`shape-product`](skills/shape-product/SKILL.md) | Entrevista proporcional à ambiguidade, sem inventar respostas | `docs/product/<slug>.md` (+ item no tracker) |
-| 4 | [`plan-cards`](skills/plan-cards/SKILL.md) | Varredura anti-redundância, fatiamento por tamanho de PR, prévia obrigatória | Cards com 5 seções e âncoras `file:line` |
-| 5 | [`run-card`](skills/run-card/SKILL.md) | Trava, test-first, valida, orçamento de diff, PR com labels, encadeia `watch-pr`; park em B1–B7 | Branch, commits, PR aberto |
-| 6 | [`attack-local`](skills/attack-local/SKILL.md) | Superfície de ataque + testes adversariais locais (≤ 3 rodadas): KILLED / SURVIVED / INCONCLUSIVE | Testes de regressão, PR bloqueado, cards `[FIX]` |
-| 7 | [`watch-pr`](skills/watch-pr/SKILL.md) | CI e comentários, responde a todos, corrige em lote, flaky só uma vez, fechamento pós-merge | PR mergeado + card `done` |
+## Como funciona
 
-## Como as skills ficam agnósticas
+### O contrato fica no repositório
+
+`docs/agents/workflow.md` define estados, labels, trava, formato de card, bloqueios, veredictos, operações e capacidades. Para customizar, o time edita um arquivo versionado.
+
+### Operações abstratas
+
+As skills pedem operações como `tracker.create`, `host.pr.create`, `host.ci.rerun` e `notify.send`. O `setup-project` liga cada uma a um meio (`cli`, `mcp`, `api`, `file` ou `manual`) nas tabelas "Operações" de `docs/agents/`. Trocar GitHub por GitLab, ou Jira por Linear, é editar uma tabela. Sem meio automático, a operação vira `manual`: o agente prepara o conteúdo e uma pessoa executa.
+
+### Por que funciona com qualquer agente, linguagem e modelo
 
 | Eixo | Mecanismo |
 | :--- | :--- |
-| **Ferramentas** | As skills pedem **operações abstratas** (`tracker.create`, `host.pr.create`, `host.ci.rerun`, `notify.send`…). O `setup-project` liga cada uma a um meio (`cli`, `mcp`, `api`, `file` ou `manual`) nas tabelas "Operações" de `docs/agents/`. Trocar GitHub por GitLab, ou Jira por Linear, é editar uma tabela. Sem meio automático, a operação vira `manual`: o agente prepara o conteúdo e um humano executa. |
-| **Agente** | Nenhuma skill depende de recurso exclusivo de um agente. Cada capacidade opcional (perguntar ao usuário, invocar outra skill, subagente, agendamento, bash) tem um **fallback** descrito no contrato. O vínculo é feito no `AGENTS.md` (padrão aberto), e os demais arquivos de agente (`CLAUDE.md`, `GEMINI.md`, Copilot, Cursor…) só apontam para ele. Agentes sem suporte nativo a skills leem o `SKILL.md` pelo caminho indicado no `AGENTS.md`. |
+| **Agente** | Nenhuma skill depende de recurso exclusivo de um agente. Cada capacidade opcional (perguntar ao usuário, invocar outra skill, subagente, agendamento, bash) tem um fallback descrito no contrato. O vínculo é feito no `AGENTS.md`, e os demais arquivos de agente (`CLAUDE.md`, `GEMINI.md`, Copilot, Cursor…) só apontam para ele. Agentes sem suporte nativo a skills leem o `SKILL.md` pelo caminho indicado no `AGENTS.md`. |
 | **Linguagem de programação** | Comandos vêm só de `validation.md` (extraídos do CI do projeto); regras, só de `instructions.md` (extraídas do código). Exemplos nas skills são marcados como ilustrativos. Introduzir ferramenta ou linguagem nova é decisão humana (B6). |
 | **Idioma** | Todo texto para humanos segue `language` em `docs/agents/README.md`. Marcadores, IDs, chaves, estados e veredictos não se traduzem, e é isso que mantém a interoperabilidade. |
 | **Modelo** | Nada depende de memória entre sessões nem de "bom senso" implícito: passos numerados, decisões em tabelas, estado em arquivos (`.agents/state/`), marcadores para idempotência e um checklist **"Pronto quando"** verificável no fim de cada skill. |
 
-Scripts auxiliares (`detect.sh`, `diff-budget.sh`, `github-pr-snapshot.sh`) são atalhos
-para quem tem bash. Cada skill descreve o algoritmo equivalente para quem não tem.
+Os scripts auxiliares (`detect.sh`, `diff-budget.sh`, `github-pr-snapshot.sh`) são atalhos para quem tem bash. Cada skill descreve o algoritmo equivalente para quem não tem.
 
-**Requisito mínimo:** um agente que leia/escreva arquivos e execute comandos, num
-repositório **git**.
+### Bloqueios e park
 
-## Outras decisões de design
+São 7 bloqueios catalogados: card não pronto (B1), dependência aberta (B2), base vermelha (B3), não converge (B4), orçamento estourado (B5), decisão humana exigida (B6) e acesso ou concorrência (B7). Todos levam ao mesmo **protocolo de park**: árvore limpa, estado salvo no card e em `.agents/state/`, trava liberada, notificação e saída.
 
-- **Contrato no repo alvo.** `docs/agents/workflow.md` define estados, labels, trava, formato
-  de card, bloqueios, veredictos, operações e capacidades. O time customiza editando um
-  arquivo versionado.
-- **Os 7 bloqueios (B1–B7):** card não pronto, dependência aberta, base vermelha, não
-  converge, orçamento estourado, decisão humana exigida, acesso/concorrência. Todos levam ao
-  mesmo **protocolo de park**: árvore limpa, estado salvo no card e em `.agents/state/`, trava
-  liberada, notificação, saída.
-- **Ação externa com consentimento.** A criação de cards, labels e itens de produto passa por
-  aprovação. As exceções definidas no contrato: comentários de trava/park e cards `[FIX]` em
-  `backlog`.
+### Outras decisões
+
+- **Ação externa com consentimento.** Criar cards, labels e itens de produto passa por aprovação. As exceções, definidas no contrato, são os comentários de trava e park e os cards `[FIX]` em `backlog`.
 - **Ataque só local.** Nada de staging, produção ou serviços de terceiros.
-- **Merge é humano por padrão** (`merge_policy: human`).
+- **Merge humano por padrão** (`merge_policy: human`).
 
 ## Instalação
 
@@ -77,11 +116,9 @@ npx dedalo-cli install --agent all     # também em .claude/skills/ (Claude Code
 npx dedalo-cli install -g              # só para você (~/.agents/skills/)
 ```
 
-Com o pacote instalado (`npm i -D dedalo-cli` ou `npm i -g dedalo-cli`), o comando fica
-curto: `dedalo install`, `dedalo update`, `dedalo list`.
+Com o pacote instalado (`npm i -D dedalo-cli` ou `npm i -g dedalo-cli`), o comando fica curto: `dedalo install`, `dedalo update`, `dedalo list`.
 
-`.agents/skills/` é o diretório lido por Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode,
-Amp, Goose, Windsurf, Zed e dezenas de outros agentes. O Claude Code lê `.claude/skills/`.
+`.agents/skills/` é o diretório lido por Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Amp, Goose, Windsurf, Zed e dezenas de outros agentes. O Claude Code lê `.claude/skills/`.
 
 | Comando | O que faz |
 | :--- | :--- |
@@ -90,67 +127,35 @@ Amp, Goose, Windsurf, Zed e dezenas de outros agentes. O Claude Code lê `.claud
 | `npx dedalo-cli list` | Mostra o que está instalado e se está desatualizado |
 | `npx dedalo-cli uninstall --yes` | Remove só as skills do Dédalo (sem `--yes`, mostra o plano) |
 
-O instalador nunca toca numa skill de mesmo nome que não seja do Dédalo (ele reconhece as
-suas pelo `metadata.framework`), e nunca mexe em `docs/agents/` nem em `instructions.md`.
+O instalador nunca toca numa skill de mesmo nome que não seja do Dédalo (ele reconhece as suas pelo `metadata.framework`) e nunca mexe em `docs/agents/` nem em `instructions.md`.
 
-### Como dependência do projeto (atualiza junto com o pacote)
+### Como dependência do projeto
 
-Pelo ecossistema aberto de Agent Skills ([`skills`](https://www.npmjs.com/package/skills)),
-que descobre skills dentro de pacotes npm:
+Pelo ecossistema aberto de Agent Skills ([`skills`](https://www.npmjs.com/package/skills)), que descobre skills dentro de pacotes npm, as skills atualizam junto com o pacote:
 
 ```bash
 npm i -D dedalo-cli skills
 npx skills sync -y          # liga as skills em .agents/skills/ e nos agentes detectados
 ```
 
-Para sincronizar a cada `npm install`, adicione ao `package.json` do projeto:
-`"scripts": { "prepare": "skills sync -y" }`. (A CLI `skills` exige Node ≥ 22.20.)
+Para sincronizar a cada `npm install`, adicione ao `package.json` do projeto `"scripts": { "prepare": "skills sync -y" }`. A CLI `skills` exige Node ≥ 22.20.
 
 ### Sem npm
 
 ```bash
 npx skills add lucas-araujo-dev/dedalo   # direto do GitHub
-./install.sh <destino>          # cópia simples com bash
+./install.sh <destino>                   # cópia simples com bash
 ```
 
-Agentes sem suporte nativo a skills: instale em qualquer pasta do repo. O bloco no
-`AGENTS.md` diz ao agente onde ler cada `SKILL.md`.
+Agentes sem suporte nativo a skills: instale em qualquer pasta do repo. O bloco no `AGENTS.md` diz ao agente onde ler cada `SKILL.md`.
 
-A pasta `.claude-plugin/` é só um adaptador para o sistema de plugins do Claude Code
-(`claude plugin marketplace add <caminho>`). Nenhum outro agente precisa dela.
-
-## Publicar uma nova versão (mantenedores)
-
-```bash
-npm test                    # valida frontmatter, limites, versões e referências
-npm version minor           # sobe a versão e sincroniza metadata.version de todas as skills
-npm publish                 # prepublishOnly roda a validação de novo
-```
-
-## Uso típico
-
-Peça em linguagem natural; cada agente aciona a skill pela descrição. Agentes com comandos
-de barra também aceitam o nome direto.
-
-```text
-"configura o Dédalo neste repo"                 → setup-project
-"extrai as regras do módulo payments"            → write-rules
-"quero permitir cupom de desconto no checkout"   → shape-product
-"quebra o PRD do cupom em cards"                 → plan-cards
-"implementa o card 412" / "pega o próximo card"  → run-card → attack-local → watch-pr
-"acompanha o PR 87"                              → watch-pr
-```
-
-**Projeto novo, ainda sem código:** `setup-project` → `shape-product` → `plan-cards` (registra o
-ADR) → `write-rules` (regras a partir do PRD e do ADR, `origin: greenfield`) → `run-card`. Depois
-do merge do primeiro card, rode `write-rules` de novo para trocar documento por evidência no
-código.
+A pasta `.claude-plugin/` é só um adaptador para o sistema de plugins do Claude Code (`claude plugin marketplace add <caminho>`). Nenhum outro agente precisa dela.
 
 ## Cobertura do workflow de engenharia
 
 | Estágio | Coberto por | Observação |
 | :--- | :--- | :--- |
-| 1. Produto e discovery | `shape-product` | PRD com RF/RNF, métricas, Given/When/Then, Open questions |
+| 1. Produto e discovery | `shape-product` | PRD com RF/RNF, métricas, Dado/Quando/Então, Open questions |
 | 2. Arquitetura e tarefas | `plan-cards` | Notas técnicas/ADR, DoR, grafo de dependências |
 | 3. Implementação local | `run-card` + `write-rules` | Test-first, branches curtas, flags, instrumentação, commits convencionais |
 | 4. PR e code review | `run-card` + `watch-pr` | Template, ≤ 300 linhas, Conventional Comments, merge governado |
@@ -158,8 +163,7 @@ código.
 | 6. Estresse e adversarial | `attack-local` (parcial) | Adversarial e concorrência **locais**. Carga, soak e caos em staging ficam fora |
 | 7. Observabilidade | `write-rules` + `run-card` (parcial) | Instrumentação na mudança. Pós-deploy, SLOs e post-mortems ficam fora |
 
-Candidatas a próximas skills: `verify-deploy` (verificação pós-release contra os KPIs do PRD)
-e `postmortem` (incidente → ações no backlog).
+Candidatas a próximas skills: `verify-deploy` (verificação pós-release contra os KPIs do PRD) e `postmortem` (incidente → ações no backlog).
 
 ## Estrutura
 
@@ -172,11 +176,34 @@ skills/
   run-card/        SKILL.md · references/pr-template.md · scripts/diff-budget.sh
   attack-local/    SKILL.md · references/attack-catalog.md
   watch-pr/        SKILL.md · scripts/github-pr-snapshot.sh (adaptador opcional)
-bin/dedalo.js     CLI do pacote npm (zero dependências, Node ≥ 18)
+docs/
+  skills/          uma página por skill, com o diagrama animado
+  assets/gifs/     os GIFs
+  assets/anim/     fonte das animações (engine.html, scenes.js, render.cjs)
+bin/dedalo.js      CLI do pacote npm (zero dependências, Node ≥ 18)
 scripts/           validate.js (npm test) · sync-version.js (npm version)
-package.json
 install.sh         alternativa sem Node
 .claude-plugin/    adaptador opcional de distribuição
+```
+
+`docs/` fica fora do pacote npm.
+
+## Para mantenedores
+
+Publicar uma nova versão:
+
+```bash
+npm test                    # valida frontmatter, limites, versões e referências
+npm version minor           # sobe a versão e sincroniza metadata.version de todas as skills
+npm publish                 # prepublishOnly roda a validação de novo
+```
+
+Regenerar os GIFs depois de mudar uma skill: edite a cena em `docs/assets/anim/scenes.js` e rode o renderizador. Ele precisa do Google Chrome (ou `CHROME_PATH`) e do ffmpeg.
+
+```bash
+npm i --no-save playwright-core
+node docs/assets/anim/render.cjs              # todas as cenas
+node docs/assets/anim/render.cjs run-card     # só uma
 ```
 
 ## Licença
