@@ -2,3 +2,4 @@ node_modules/
 *.tgz
 .agents/state/
 .DS_Store
+evals/results/
