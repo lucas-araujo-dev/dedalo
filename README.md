@@ -229,11 +229,14 @@ Publicar uma nova versão:
 ```bash
 npm test                    # validação, contratos, scripts e checagens dos evals (sem modelo)
 npm run evals               # comportamento com um agente de verdade (tem custo)
-npm version minor           # sobe a versão e sincroniza metadata.version de todas as skills
-npm publish                 # prepublishOnly roda o npm test de novo
+npm version minor --no-git-tag-version   # sobe a versão e sincroniza metadata.version de todas as skills
+# commit, PR e merge; depois, na main atualizada:
+git tag v0.4.0 && git push origin v0.4.0  # o workflow Publish roda o npm test e publica no npm
 ```
 
-O CI roda o `npm test` em cada PR e na `main`. Os evals com modelo têm custo e continuam manuais.
+A publicação usa o [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) do npm, sem token nem login. Ele é configurado uma vez, em npmjs.com → `dedalo-cli` → Settings → Trusted publishing: usuário `lucas-araujo-dev`, repositório `dedalo`, workflow `publish.yml`, com `npm publish` permitido. A configuração nova expira se a primeira publicação não sair em 2 dias.
+
+O CI roda o `npm test` em cada PR e na `main`, no Linux. No macOS, roda toda segunda e sob demanda (`gh workflow run macos.yml`). Os evals com modelo têm custo e continuam manuais.
 
 Mudou o texto de uma skill ou de um contrato? Rode os evals dela antes de publicar: [`evals/README.md`](evals/README.md).
 

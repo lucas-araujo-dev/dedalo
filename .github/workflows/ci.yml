@@ -14,17 +14,13 @@ concurrency:
 
 jobs:
   test:
-    name: npm test (${{ matrix.os }}, Node ${{ matrix.node }})
-    runs-on: ${{ matrix.os }}
+    name: npm test (ubuntu-latest, Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
         node: [18, 22, 24] # 18 é o mínimo de "engines"
-        include:
-          - os: macos-latest # bash 3.2 e date/sed do BSD
-            node: 24
     steps:
       - uses: actions/checkout@v7
         with:
