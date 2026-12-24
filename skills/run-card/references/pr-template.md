@@ -56,6 +56,8 @@ Os títulos do modelo padrão seguem o idioma `docs`.
 - **Testes corrigidos no caminho:** <!-- qual, por quê e a fonte do valor certo; ou "nenhum" -->
 - **Tamanho:** <!-- produção, testes e regressões isentas; justificativa se houve estouro -->
 - **Decisões tomadas sozinho:** <!-- o quê, por quê e como desfazer; ou "nenhuma" -->
+- **Atalhos:** <!-- cada `shortcut:` novo: arquivo, limite e quando rever; ou "nenhum" -->
+- **Não verificado:** <!-- o que o card ou este PR dá como certo e você não conferiu; ou "nada" -->
 - **Ataque local:** <!-- "não aplicável (criticidade baixa)"; ou "ver abaixo", com o relatório do attack-local (marcador e head_sha) logo após esta lista -->
 
 ## Fora de escopo
@@ -82,6 +84,10 @@ marcadores `<!-- dedalo:... -->`.
 | **Card** | O link que o tracker devolve (`tracker.read`). Não monte a URL a partir do ID: em alguns trackers ela é opaca |
 | **Tipo de mudança** | Marque pelo tipo do card e pelos commits |
 | **Checklist** | Deixe desmarcado: é a confirmação de quem assume o PR. O que você verificou está em Evidências |
+
+**Separe o que você conferiu do que só leu no card.** Afirmação sobre outro repositório, serviço externo,
+dado de produção ou ambiente que você não abriu vai em "Não verificado", mesmo que o card a dê como certa.
+Diga o que confirmar e onde.
 
 **Não invente.** Passo, conta de teste ou link que você não conhece vira
 `<!-- TODO: confirmar <o quê> -->`, e a pendência aparece no seu resumo final.
@@ -111,8 +117,8 @@ carrinho (RF-3). A API aceitava qualquer cupom existente.
 ## 4. Onde ficam as evidências
 
 As outras skills e os revisores contam com elas, seja qual for o template: teste antes e depois,
-testes corrigidos entre o vermelho e o verde (passo 5), tamanho, decisões tomadas sozinho e ataque
-local.
+testes corrigidos entre o vermelho e o verde (passo 5), tamanho, decisões tomadas sozinho, atalhos, o que
+não foi verificado e ataque local.
 
 - **O template tem uma seção que serve:** use-a.
 - **Não tem:** não crie seção. Depois de abrir o PR, publique com `host.pr.comment` um comentário
