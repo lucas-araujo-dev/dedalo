@@ -17,10 +17,10 @@ Leva um card de `ready` a um PR aberto, em qualquer stack: trava, testes primeir
 1. **Lê e trava o card.** Confere a Definition of Ready e trava o card no tracker, para ninguém pegar o mesmo trabalho.
 2. **Cria a branch e mede a baseline.** Roda a validação relevante antes de mudar qualquer coisa. Base vermelha é bloqueio B3.
 3. **Testes primeiro.** Escreve os testes da seção 4 do card. Eles precisam falhar pelo motivo certo, e a falha vira evidência no PR.
-4. **Implementa.** A menor mudança que deixa os testes verdes. Num bug, corrige a causa: se outro fluxo tem o mesmo defeito, ele entra na correção. Inclui a instrumentação do `observability.md`.
+4. **Implementa.** A menor mudança que deixa os testes verdes. Num bug, corrige a causa: se outro fluxo tem o mesmo defeito, ele entra na correção. Um atalho aceito fica marcado no código com o limite e quando rever (`shortcut: ...`). Inclui a instrumentação do `observability.md`.
 5. **Valida e mede o diff.** Roda as etapas de `validation.md` e confere o orçamento de diff (`scripts/diff-budget.sh`).
 6. **Ataca, se precisar.** Com criticidade alta, roda o [`attack-local`](attack-local.md). Um `SURVIVED` volta para a implementação.
-7. **Abre o PR e encadeia o `watch-pr`.** Commits na convenção do repo, PR com template e labels, card em `in_review`.
+7. **Abre o PR e encadeia o `watch-pr`.** Commits na convenção do repo, PR com template e labels, card em `in_review`. As evidências listam os atalhos novos e o que não foi verificado.
 
 A cada passo, um checkpoint em `.agents/state/` guarda onde está, o que falta, o que foi decidido sozinho e as tentativas já feitas.
 

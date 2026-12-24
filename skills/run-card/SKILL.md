@@ -172,6 +172,10 @@ Se o erro está no critério do card, e não no teste, é **B1**.
 
 - A menor mudança que deixa os testes verdes e cumpre o card. Siga as regras e os
   arquivos-modelo das âncoras.
+- **Atalho** é a solução que serve agora e tem um limite conhecido, mesmo que o card a autorize. Deixe junto
+  dele um comentário `shortcut: <limite>, <quando rever>`, com um gatilho que dê para notar:
+  `// shortcut: busca linear, rever quando a lista passar de mil itens`. Se nenhum dos dois é claro, não é
+  atalho: resolva direito ou trate como **B6**. Escolha simples e sem limite à vista não leva o comentário.
 - **Instrumente** conforme o `observability.md`.
 - Feature flag se o card pede, com o mecanismo de flags que o projeto já usa.
 - Cumpra à risca os "Contratos compartilhados entre cards" da seção 2, se houver: outro card
@@ -215,6 +219,9 @@ Releia o diff inteiro (`git diff <merge-base>`) como revisor:
 - comandos de verificação das MUST rodam limpos?
 - toda decisão tomada sozinho está registrada no estado?
 - num bug, algum outro uso do código corrigido continua com o mesmo defeito?
+- todo atalho do diff tem o comentário `shortcut:`, com o limite **e** quando rever?
+- o que o card afirma e você não conferiu (outro repositório, serviço externo, ambiente real) está anotado
+  para o PR?
 - algo fora do escopo, código de debug, TODO sem card, segredo, dado pessoal em log?
 - mensagens, logs e nomes seguem o idioma e o estilo do projeto?
 
@@ -250,8 +257,11 @@ Com `autonomy: supervised`, mostre o diff resumido e o corpo do PR e espere o "o
      rodando, não a suíte) e **o que pode quebrar** (inclui o que observar após o deploy e como
      reverter);
    - as evidências são obrigatórias: falha antes e verde depois, testes corrigidos no caminho,
-     tamanho do passo 8 (com justificativa se houve estouro), decisões tomadas sozinho e relatório
-     do `attack-local`. Se o template do time não tem lugar para elas, vão em comentário;
+     tamanho do passo 8 (com justificativa se houve estouro), decisões tomadas sozinho, atalhos novos, o
+     que não foi verificado e relatório do `attack-local`. Se o template do time não tem lugar para elas,
+     vão em comentário;
+   - cada atalho novo aparece no PR com o limite **e** quando rever. Só apontar para o comentário no código
+     não basta: é no PR que alguém decide se aceita o atalho;
    - nada inventado: link, passo ou conta que você não conhece vira TODO e aparece no resumo final.
 4. Se a branch já tem PR aberto (`host.pr.search`), atualize-o em vez de criar outro. Grave o
    número no checkpoint (`--pr`) assim que o tiver. Senão,
