@@ -17,7 +17,7 @@ Configura o repositório uma vez para os agentes do Dédalo. A skill descobre os
 1. **Coleta sinais, só lendo.** Lê os arquivos de CI, os manifestos e task runners, o histórico do git, `CODEOWNERS`, templates de PR e os arquivos de agente que já existem. Com bash, o coletor `scripts/detect.sh` faz essa varredura.
 2. **Monta a matriz.** Cada dimensão (tracker, repo, review, notificador, validação, labels, observabilidade, saúde, idioma, agentes) recebe valor, evidência e confiança. Palpite não é gravado como fato.
 3. **Faz uma rodada de perguntas.** As dúvidas e as decisões do time vão numa mensagem só, cada pergunta com uma resposta recomendada. Um "ok" aceita todos os defaults.
-4. **Verifica e grava.** Testa cada ligação com uma leitura, roda os comandos de validação rápidos e grava os 9 arquivos de `docs/agents/` e os 6 contratos de `docs/agents/contracts/`.
+4. **Verifica e grava.** Testa cada ligação com uma leitura, roda os comandos de validação rápidos e grava os 9 arquivos de `docs/agents/` e os 7 contratos de `docs/agents/contracts/`.
 5. **Vincula aos agentes.** Grava o bloco `dedalo` no `AGENTS.md`. Os outros arquivos de agente que já existem (`CLAUDE.md`, `GEMINI.md`, regras do Cursor…) passam a apontar para ele.
 
 ## O que entrega

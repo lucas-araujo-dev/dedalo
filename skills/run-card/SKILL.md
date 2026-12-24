@@ -30,13 +30,15 @@ repete.
 | `autonomy.md` | Nível de autonomia, trava, checkpoint, retomada e fila. **Antes do passo 1** |
 | `card.md` | Definition of Ready, estados e labels |
 | `blocks.md` | B1–B7 e o protocolo de park |
+| `change.md` | Quem mais usa o código e até onde vai a correção de um bug. Passos 4 e 6 |
 | `diff-budget.md` | Passo 8 |
 | `verdicts.md` | Marcadores e veredictos do ataque |
 | `operations.md` | Como executar `tracker.*`, `host.*` e `notify.send`; o que fazer sem uma capacidade |
 
 - **Sem a pasta de contratos** (configuração antiga, `contract_version: 1`): vale o que o `workflow.md`
-  do projeto disser e, no que faltar, `<skills_dir>/setup-project/templates/contracts/`. Sugira
-  atualizar com o `setup-project`.
+  do projeto disser e, no que faltar, `<skills_dir>/setup-project/templates/contracts/`. **Falta só um
+  contrato** (criado numa versão mais nova): leia-o nessa mesma pasta. Nos dois casos, sugira atualizar
+  com o `setup-project`.
 - **Operações:** só pelas ligações dos arquivos acima. Outra ferramenta, só com o "ok" do
   usuário (contrato `operations`).
 - **Comandos de validação:** só os de `validation.md`. Exemplos nesta skill são ilustrativos.
@@ -104,7 +106,9 @@ Para cada diretório que o card vai tocar, junte o `instructions.md` da raiz e o
 até o arquivo. Anote:
 - regras **MUST** e seus comandos de verificação;
 - a **criticidade** (a maior entre os módulos tocados);
-- **violações conhecidas**: não as corrija fora do escopo.
+- **violações conhecidas**: não as corrija fora do escopo;
+- **quem mais usa** o código que você vai mudar (contrato `change`). Num bug, é o que diz se a correção
+  fica no caminho do card ou no código compartilhado.
 
 Se o card exige violar uma MUST, tocar `protected_paths` do `repo.md`, ou adicionar
 linguagem, ferramenta ou dependência que o projeto não usa, é **B6**.
@@ -173,7 +177,9 @@ Se o erro está no critério do card, e não no teste, é **B1**.
 - Cumpra à risca os "Contratos compartilhados entre cards" da seção 2, se houver: outro card
   conta com eles. Se precisar mudar um, atualize os cards consumidores (`tracker.comment`) e
   registre no PR.
-- Nada fora da seção 2 do card. Achou outro problema? Anote para o PR e para um card
+- Num bug, corrija a causa (contrato `change`): o **mesmo defeito** em outro caminho faz parte do card,
+  mesmo fora da seção 2.
+- Nada mais fora da seção 2 do card. Achou outro problema? Anote para o PR e para um card
   sugerido, mas não corrija agora.
 
 ## Passo 7: validar
@@ -208,6 +214,7 @@ Releia o diff inteiro (`git diff <merge-base>`) como revisor:
 - cada critério de aceite tem teste correspondente?
 - comandos de verificação das MUST rodam limpos?
 - toda decisão tomada sozinho está registrada no estado?
+- num bug, algum outro uso do código corrigido continua com o mesmo defeito?
 - algo fora do escopo, código de debug, TODO sem card, segredo, dado pessoal em log?
 - mensagens, logs e nomes seguem o idioma e o estilo do projeto?
 

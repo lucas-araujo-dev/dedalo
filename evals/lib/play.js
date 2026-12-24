@@ -49,7 +49,7 @@ function lock(sb, id, branch) {
 }
 function openPr(sb, t) {
   sb.sh(`git push -q -u origin ${t.branch}`);
-  const { number } = sb.sim(`host pr-create --title "${t.title}" --head ${t.branch} --label agent:pr`, BODY);
+  const { number } = sb.sim(`host pr-create --title "${t.title}" --head ${t.branch} --label agent:pr`, t.body || BODY);
   sb.sim(`tracker move ${t.id} in_review`); sb.sim(`tracker comment ${t.id}`, `PR: https://host.example/loja/pull/${number}`);
   sb.sh(`${CK} save --card ${t.id} --step 12 --status waiting --pr ${number} --next "aguardar review"`);
   return number;

@@ -92,6 +92,7 @@ As regras que mais de uma skill usa ficam fora das skills, cada uma num lugar s�
 | `card` | Estados, labels, formato do card, Definition of Ready |
 | `autonomy` | Níveis de autonomia, trava, checkpoint, retomada, fila |
 | `blocks` | Bloqueios B1–B7 e protocolo de park |
+| `change` | Quem mais usa o código e até onde vai a correção de um bug |
 | `diff-budget` | Teto, contagem, isenções e decisão |
 | `verdicts` | Veredictos de ataque e de saúde, marcadores de máquina |
 

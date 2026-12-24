@@ -21,11 +21,13 @@ chatos de desfazer.
 - Leia `docs/agents/README.md` (idioma), o frontmatter de `workflow.md` (`adr_dir`, `state_dir`), `tracker.md`
   (`states`, `state_mechanism`) e `repo.md` (`diff_budget_lines`, `diff_budget_count_tests`).
 - Contratos em `docs/agents/contracts/`: `card.md` (formato, Definition of Ready, labels),
-  `diff-budget.md` (o que conta na estimativa), `operations.md` (como executar `tracker.*` e
+  `diff-budget.md` (o que conta na estimativa), `change.md` (quem mais usa o código, em cards `[FIX]`),
+  `operations.md` (como executar `tracker.*` e
   `host.*`) e `autonomy.md` (nenhum nível dispensa a prévia).
 - **Sem a pasta de contratos** (configuração antiga, `contract_version: 1`): vale o que o `workflow.md`
-  do projeto disser e, no que faltar, `<skills_dir>/setup-project/templates/contracts/`. Sugira
-  atualizar com o `setup-project`.
+  do projeto disser e, no que faltar, `<skills_dir>/setup-project/templates/contracts/`. **Falta só um
+  contrato** (criado numa versão mais nova): leia-o nessa mesma pasta. Nos dois casos, sugira atualizar
+  com o `setup-project`.
 - Entrada: caminho de um PRD, ID de um item no tracker ou uma descrição. Se for um PRD com
   Open question **bloqueante**, pare e liste-as. Fatiar em cima de dúvida bloqueante gera
   cards errados com cara de certos.
@@ -110,6 +112,9 @@ cinco seções numeradas: **1 Contexto, 2 Mudança, 3 Critérios de aceite, 4 Te
   assinatura ou shape com tipos, erros, invariantes, quem produz e quem consome. Sem isso, cada
   card inventa o seu formato e o segundo descobre a diferença no meio da execução. Modelo em
   `references/slicing.md` § 5.
+- **Card `[FIX]`:** busque os outros usos do código com defeito (contrato `change`). A seção 2 aponta para a
+  causa, e não só para o caminho relatado, e lista cada uso com o que se espera dele: mesmo defeito ou
+  comportamento a preservar. A seção 4 tem um teste para cada caminho que muda.
 - Dependências por referência temporária (`C1`, `C2`...) até existirem IDs reais. Garanta
   que não há ciclo.
 
