@@ -31,6 +31,30 @@ aos serviços e o `summary.json`. Saída: `0` tudo aprovado, `1` comportamento r
 rodou (login, limite, timeout). Os dois últimos não se misturam: falha de infraestrutura não conta como
 skill ruim.
 
+## Comparar versões
+
+Um caso aprovado diz que a skill funciona, não que a mudança ajudou. Para saber isso, rode as duas
+versões:
+
+```bash
+npm run evals -- run-card --compare origin/main --runs 5 --model sonnet   # sua árvore × a main
+npm run evals -- caminho-feliz --no-skills --runs 5 --model sonnet        # com × sem o Dédalo
+```
+
+O resumo mostra, por caso e por versão, quantas execuções passaram e a mediana de custo, tempo, turnos e
+linhas de produção dos PRs. As versões se alternam, e os casos, o projeto `loja` e as checagens são sempre
+os da sua árvore: só mudam as skills e os contratos. O custo se multiplica pelo número de versões.
+
+- **`--compare <ref>`** aceita qualquer commit a partir da 0.3.0.
+- **`--no-skills`** tira as skills e os contratos e deixa as ligações do projeto. Só valem as checagens do que
+  foi entregue (marcadas com `outcome`), então a taxa dele não se compara direto com a das outras: compare
+  custo e linhas, e veja quais checagens falharam. Casos que só conferem processo não rodam nele.
+
+**Regra nova em skill ou contrato entra com prova.** Em pelo menos 5 execuções por versão, o caso que a
+motivou melhora em relação à `main`, e nenhum caso da mesma skill piora. Se a `main` já passa no caso novo, a
+regra só gasta contexto: deixe-a de fora. Cinco execuções não separam diferenças pequenas (4/5 contra 5/5 é
+ruído); na dúvida, rode mais.
+
 ## Como funciona um caso
 
 Cada execução ganha um repositório descartável: o projeto `loja` (`fixture/`), um remoto git local, os
@@ -56,6 +80,7 @@ Comece por `cases/run-card/travado-por-outro.js`, que é o menor.
 - Escreva o caso quando uma skill errar de verdade, com o erro como primeiro mutante.
 - O prompt é o que uma pessoa escreveria. Não ensine a skill nele.
 - Cheque o resultado que importa. Texto exato da resposta reprova agente bom.
+- A checagem vale para um agente sem o Dédalo (teste oculto, suíte, escopo)? Envolva-a em `outcome(...)`.
 - Reprovou? Leia `final.md` e `calls.jsonl` antes de mudar a skill: o defeito pode ser da checagem.
 
 ## Segurança

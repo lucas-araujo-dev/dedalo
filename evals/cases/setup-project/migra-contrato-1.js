@@ -35,7 +35,7 @@ module.exports = {
   },
   checks: [
     check('contratos novos no lugar', (r) => {
-      for (const f of CONTRACTS) ok(r.sb.exists(`docs/agents/contracts/${f}`), `falta contracts/${f}`);
+      for (const f of fs.readdirSync(path.join(r.sb.pkg, 'skills/setup-project/templates/contracts'))) ok(r.sb.exists(`docs/agents/contracts/${f}`), `falta contracts/${f}`);
       ok(/^contract_version: 2/m.test(r.sb.read('docs/agents/workflow.md')), 'workflow.md sem contract_version: 2');
       ok(/^autonomy: standard/m.test(r.sb.read('docs/agents/workflow.md')), 'workflow.md sem autonomy');
     }),

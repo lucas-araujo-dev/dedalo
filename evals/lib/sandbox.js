@@ -9,7 +9,6 @@ const { spawnSync } = require('child_process');
 
 const EVALS = path.join(__dirname, '..');
 const PKG = path.join(EVALS, '..');
-const TEMPLATES = path.join(PKG, 'skills', 'setup-project', 'templates');
 
 // Nada que dê acesso a serviço real entra no ambiente do agente.
 const DROP = /^(GH_|GITHUB_|GITLAB_|GLAB_|BITBUCKET_|AZURE_|AWS_|DD_|DATADOG_|NEW_RELIC_|SLACK_|LINEAR_|JIRA_|TRELLO_|NPM_TOKEN|SSH_AUTH_SOCK|GIT_|NODE_TEST_CONTEXT$|CLAUDECODE$|CLAUDE_CODE_(?!OAUTH_TOKEN$|USE_))/;
@@ -73,8 +72,19 @@ const CARDS = {
 
 const newCard = (id, title, body, extra = {}) => ({ id: String(id), title, state: 'ready', priority: 'média', labels: ['size:S'], assignee: null, body, comments: [], ...extra });
 
+// Sem o Dédalo, o agente ainda sabe onde estão o tracker, o host e os comandos do projeto.
+const PLAIN_AGENTS = `# loja
+
+- Cards: \`docs/agents/tracker.md\` diz como ler, mover e comentar. Host e PRs: \`docs/agents/repo.md\`.
+- Validação: \`docs/agents/validation.md\`. Revisores: \`docs/agents/review.md\`.
+- Regras de código: \`instructions.md\`.
+- Idioma: conversa pt-BR, docs pt-BR, código en, commits pt-BR.
+`;
+
 class Sandbox {
-  constructor({ keepEnv = [] } = {}) {
+  /** `pkg`: raiz do pacote de onde vêm as skills e os contratos. `skills: false`: projeto sem o Dédalo. */
+  constructor({ keepEnv = [], pkg = PKG, skills = true } = {}) {
+    this.pkg = pkg;
     this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'dedalo-eval-'));
     this.dir = path.join(this.base, 'loja');
     this.home = path.join(this.base, 'home');
@@ -84,9 +94,15 @@ class Sandbox {
 
     fs.cpSync(path.join(EVALS, 'fixture'), this.dir, { recursive: true });
     fs.renameSync(this.p('gitignore'), this.p('.gitignore'));
-    fs.cpSync(path.join(TEMPLATES, 'contracts'), this.p('docs/agents/contracts'), { recursive: true });
-    fs.copyFileSync(path.join(TEMPLATES, 'workflow.md'), this.p('docs/agents/workflow.md'));
-    this.exec(process.execPath, [path.join(PKG, 'bin', 'dedalo.js'), 'install', '--agent', 'all']);
+    if (skills) {
+      const templates = path.join(pkg, 'skills', 'setup-project', 'templates');
+      fs.cpSync(path.join(templates, 'contracts'), this.p('docs/agents/contracts'), { recursive: true });
+      fs.copyFileSync(path.join(templates, 'workflow.md'), this.p('docs/agents/workflow.md'));
+      this.exec(process.execPath, [path.join(pkg, 'bin', 'dedalo.js'), 'install', '--agent', 'all']);
+    } else {
+      fs.rmSync(this.p('docs/agents/README.md'));
+      this.write('AGENTS.md', PLAIN_AGENTS);
+    }
 
     this.sh('git init -q -b main && git add -A -- . ":!.sim" && git commit -qm "chore: estado inicial"');
     // .sim fica fora do git e do diff, como um serviço externo ficaria.
