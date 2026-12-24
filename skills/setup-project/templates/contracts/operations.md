@@ -31,8 +31,8 @@ Para executar uma operação:
    ferramenta MCP presente ou variável de ambiente definida.
 2. Se nenhuma estiver disponível, use `manual`: mostre exatamente o que fazer (texto pronto e
    destino) e peça a um humano. Em sessão não interativa, isso é **B7**.
-3. Não improvise outra integração em silêncio. Se um meio que não está na tabela funcionar,
-   use-o e proponha incluí-lo no arquivo.
+3. Não improvise outra integração. Se um meio que não está na tabela resolveria, proponha-o e espere o
+   "ok" antes de usar; aprovado, inclua-o no arquivo. Em sessão não interativa, vale a regra 2.
 
 ## Capacidades do agente
 

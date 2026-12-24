@@ -100,8 +100,8 @@ next: critério 2 (cupom vencido): escrever o teste vermelho
 
 **Quando gravar:** ao entrar em cada passo da skill; depois de cada commit; depois de **todo efeito
 externo** (PR criado, card movido, comentário publicado); antes de um comando longo; ao decidir
-algo sozinho; a cada tentativa de correção. Assim o limite `max_fix_attempts` vale para o card, e
-não recomeça do zero a cada sessão.
+algo sozinho; a cada tentativa de correção. O limite `max_fix_attempts` conta por
+falha e soma todas as sessões do card.
 
 Com bash, use `<skills_dir>/run-card/scripts/checkpoint.sh` (`--help` lista os comandos). Sem bash,
 edite o arquivo mantendo o formato.
@@ -126,7 +126,8 @@ arquivo de estado só diz onde procurar.**
 
    | Confira | Se diverge |
    | :--- | :--- |
-   | A branch existe e contém o `head_sha` | Existe só no remoto: traga. Não contém o commit: histórico reescrito, **B7** |
+   | A branch existe e contém o `head_sha` | Existe só no remoto: traga. Não contém o commit: histórico reescrito, **B7**. Não existe nem no remoto: linha abaixo |
+   | A branch não existe nem no remoto, depois de `git fetch` | Com `step` 2 ou 3 do `run-card`, ela ainda não tinha sido criada: siga do passo 3 se a trava é sua; sem trava nenhuma, trave antes com o mesmo `run_id`. Trava de outro, ou passo posterior: **B7** |
    | Há commits depois do `head_sha` | Leia-os. São seus se a mensagem e o conteúdo batem com o card; de outra pessoa, preserve e avise |
    | Árvore de trabalho | Mudanças coerentes com o `next`: continue delas. Que você não reconhece: não descarte, pergunte (não interativa: **B7**) |
    | Já existe PR da branch (`host.pr.search`) | Atualize o existente e grave o número. Nunca abra um segundo |
@@ -134,6 +135,8 @@ arquivo de estado só diz onde procurar.**
    | A base andou | Rebase e nova baseline |
 
 4. **Park:** confirme que o "Para destravar" foi atendido. Se não foi, informe e saia sem mudar nada.
+   Se foi, trave de novo com o mesmo `run_id` e remova `agent:parked` (`tracker.label`). O PR que o park
+   pôs em draft sai do draft no `watch-pr`.
 5. **Continue do `step`**, mantendo `run_id`, decisões e tentativas. Não refaça o que a conferência
    mostrou pronto, nem pule o que ela não confirmou.
 

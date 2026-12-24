@@ -4,7 +4,7 @@ description: 'Acompanha um PR (ou merge request) até o merge, em qualquer host.
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project. Inclui um adaptador opcional (bash + gh) para GitHub; outros hosts usam as ligações de docs/agents/repo.md.'
 metadata:
   framework: dedalo
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # watch-pr
@@ -69,6 +69,7 @@ JSON. Em outros hosts, componha a partir das ligações de `repo.md`.
 | CI falhando | [CI](#ci) |
 | Comentários novos não tratados | [Review](#review) |
 | Atrás da base com conflito | [Base](#base) |
+| CI verde (ou sem CI configurado), sem `attack:survived`, e PR em draft só por causa de `draft_first` (`repo.md`) ou de um park já destravado | Tire do draft (`host.pr.ready`) |
 | Aprovado + CI verde (ou sem CI configurado) + sem pendências | [Merge](#merge) |
 | Nada novo | [Esperar](#esperar) |
 
