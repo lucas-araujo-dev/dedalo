@@ -238,7 +238,7 @@ A publicação usa o [Trusted Publishing](https://docs.npmjs.com/trusted-publish
 
 O CI roda o `npm test` em cada PR e na `main`, no Linux. No macOS, roda toda segunda e sob demanda (`gh workflow run macos.yml`). Os evals com modelo têm custo e continuam manuais.
 
-Mudou o texto de uma skill ou de um contrato? Rode os evals dela antes de publicar: [`evals/README.md`](evals/README.md).
+Mudou o texto de uma skill ou de um contrato? Compare com a `main` nos evals dela antes de publicar (`npm run evals -- <skill> --compare origin/main --runs 5`): [`evals/README.md`](evals/README.md).
 
 Regenerar os GIFs depois de mudar uma skill: edite a cena em `docs/assets/anim/scenes.js` e rode o renderizador. Ele precisa do Google Chrome (ou `CHROME_PATH`) e do ffmpeg.
 
