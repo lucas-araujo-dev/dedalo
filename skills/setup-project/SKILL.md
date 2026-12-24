@@ -63,7 +63,8 @@ tracker/host/notificador: `references/bindings.md`. Leia os dois antes do passo 
 também `watch-health/references/providers.md`.
 
 Se `docs/agents/` já existe, você está em **modo atualização**: compare com o que está
-gravado e trate só as diferenças. Se o `workflow.md` traz `contract_version: 1`, faça também a
+gravado e trate só as diferenças. Contrato que existe em `templates/contracts/` e falta no projeto é
+novo: copie-o e acrescente a linha dele no índice do `workflow.md`. Se o `workflow.md` traz `contract_version: 1`, faça também a
 [migração](#migrar-do-contrato-1-para-o-2).
 
 ## Passo 2: montar a matriz
@@ -133,7 +134,7 @@ Copie os templates de `templates/` e substitua cada `{{...}}` pelo valor confirm
 opções que não se aplicam e não deixe `{{` sobrando. Arquivos: `README.md`, `workflow.md`,
 `tracker.md`, `repo.md`, `review.md`, `notify.md`, `validation.md`, `observability.md`, `health.md` e
 a pasta `contracts/` (`operations.md`, `card.md`, `autonomy.md`, `blocks.md`, `diff-budget.md`,
-`verdicts.md`).
+`verdicts.md`, `change.md`).
 
 - `workflow.md` e `contracts/` são o contrato entre as skills: copie-os inteiros. Valores que o time
   pediu mudam no frontmatter do `workflow.md`; regra que o time quer diferente muda no arquivo dela
@@ -201,7 +202,7 @@ menos que o usuário peça para commitar.
 
 ## Pronto quando
 
-- [ ] Os 9 arquivos de `docs/agents/` e os 6 de `docs/agents/contracts/` existem, sem `{{` sobrando, e o frontmatter de cada um
+- [ ] Os 9 arquivos de `docs/agents/` e os 7 de `docs/agents/contracts/` existem, sem `{{` sobrando, e o frontmatter de cada um
       é YAML válido (valores com `: `, `#`, `{` ou `[` entre aspas), para que qualquer
       parser, de qualquer agente, leia igual.
 - [ ] Toda operação `tracker.*`, `host.*`, `notify.send` e, com provedor, `health.*` tem ao menos uma ligação (mesmo que

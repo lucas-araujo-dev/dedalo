@@ -44,6 +44,7 @@ e alimenta todas as outras com `instructions.md`.
 | [card](contracts/card.md) | Estados, labels, formato do card, Definition of Ready | setup-project, plan-cards, run-card, attack-local, watch-pr, watch-health |
 | [autonomy](contracts/autonomy.md) | Níveis de autonomia, trava, checkpoint, retomada, fila | plan-cards, run-card, attack-local, watch-pr, watch-health |
 | [blocks](contracts/blocks.md) | Bloqueios B1–B7 e protocolo de park | run-card, attack-local, watch-pr |
+| [change](contracts/change.md) | Quem mais usa o código e até onde vai a correção de um bug | plan-cards, run-card |
 | [diff-budget](contracts/diff-budget.md) | Teto, contagem, isenções e decisão | plan-cards, run-card, attack-local, watch-pr |
 | [verdicts](contracts/verdicts.md) | Veredictos de ataque e de saúde, marcadores de máquina | run-card, attack-local, watch-pr, watch-health |
 

@@ -20,7 +20,7 @@ Para redetectar tudo, rode a skill `setup-project`.
 | Arquivo | Conteúdo | Lido por |
 | :--- | :--- | :--- |
 | [workflow.md](workflow.md) | Valores que o time ajusta (autonomia, limites, pastas) e índice dos contratos | todas |
-| [contracts/](contracts/) | Regras compartilhadas entre as skills: operações, card, autonomia, bloqueios, orçamento de diff, veredictos | cada skill lê só os que usa |
+| [contracts/](contracts/) | Regras compartilhadas entre as skills: operações, card, autonomia, bloqueios, mudança, orçamento de diff, veredictos | cada skill lê só os que usa |
 | [tracker.md](tracker.md) | Onde ficam os cards e as operações `tracker.*` | shape-product, plan-cards, run-card, attack-local, watch-pr, watch-health |
 | [repo.md](repo.md) | Host, branches, commits, PR, merge, orçamento de diff e as operações `host.*` | plan-cards, run-card, attack-local, watch-pr, watch-health |
 | [review.md](review.md) | Quem revisa, aprovações, rodadas | run-card, watch-pr |

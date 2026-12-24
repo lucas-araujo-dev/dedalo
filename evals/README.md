@@ -51,7 +51,8 @@ os da sua árvore: só mudam as skills e os contratos. O custo se multiplica pel
   custo e linhas, e veja quais checagens falharam. Casos que só conferem processo não rodam nele.
 
 **Regra nova em skill ou contrato entra com prova.** Em pelo menos 5 execuções por versão, o caso que a
-motivou melhora em relação à `main`, e nenhum caso da mesma skill piora. Se a `main` já passa no caso novo, a
+motivou melhora em relação à `main`, e os casos que ela pode atrapalhar não pioram; os demais casos da skill
+rodam ao menos uma vez. Se a `main` já passa no caso novo, a
 regra só gasta contexto: deixe-a de fora. Cinco execuções não separam diferenças pequenas (4/5 contra 5/5 é
 ruído); na dúvida, rode mais.
 
