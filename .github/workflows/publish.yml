@@ -1,0 +1,40 @@
+# Publica no npm quando uma tag vX.Y.Z chega. Sem token: o npm confia neste arquivo pelo Trusted
+# Publishing (npmjs.com, pacote dedalo-cli, Settings). Renomear o arquivo quebra essa confiança.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # identidade do workflow para o npm
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # para conferir se a tag está na main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # Trusted Publishing pede Node >= 22.14 e npm >= 11.5.1
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Confere a tag com a main e com o package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::a tag $GITHUB_REF_NAME difere da versão $version do package.json"; exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::o commit da tag $GITHUB_REF_NAME não está na main"; exit 1
+          fi
+      - run: npm publish # o prepublishOnly roda o npm test antes
