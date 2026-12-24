@@ -1,6 +1,6 @@
 {
   "name": "dedalo-cli",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Agent Skills para o ciclo de desenvolvimento, da ideia ao PR mergeado: setup, regras, produto, cards, execução test-first, ataque local, review e saúde em produção. Agnóstico a modelo, agente, linguagem e ferramentas.",
   "keywords": [
     "agent-skills",

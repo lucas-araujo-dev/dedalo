@@ -4,7 +4,7 @@ description: 'Configura uma única vez um repositório para os agentes do Dédal
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git. O script auxiliar usa bash; sem bash, siga o procedimento descrito.'
 metadata:
   framework: dedalo
-  version: "0.3.1"
+  version: "0.3.2"
 ---
 
 # setup-project
