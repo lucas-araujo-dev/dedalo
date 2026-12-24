@@ -4,7 +4,7 @@ description: 'Ataca localmente a mudança atual (branch ou PR) para achar falhas
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute os testes do projeto localmente, e docs/agents/ criado pelo setup-project. Os ataques são escritos no framework de testes que o projeto já usa.'
 metadata:
   framework: dedalo
-  version: "0.3.1"
+  version: "0.3.2"
 ---
 
 # attack-local
