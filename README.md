@@ -157,6 +157,8 @@ Com o pacote instalado (`npm i -D dedalo-cli` ou `npm i -g dedalo-cli`), o coman
 | `npx dedalo-cli list` | Mostra o que está instalado e se está desatualizado |
 | `npx dedalo-cli uninstall --yes` | Remove só as skills do Dédalo (sem `--yes`, mostra o plano) |
 
+**Vindo da 0.3:** rode `update` e peça ao agente *"atualiza a configuração do Dédalo"*. Ele copia o contrato novo, `contracts/change.md`, e preserva o que o time ajustou. Até lá, as skills leem esse contrato na própria instalação.
+
 **Vindo da 0.2.0:** rode `update` e depois `install`, que inclui o `watch-health`. Em seguida, peça ao agente *"atualiza a configuração do Dédalo"*: ele separa o `workflow.md` antigo em `contracts/` e preserva o que o time ajustou. Até lá, as skills continuam lendo o arquivo antigo.
 
 O instalador nunca toca numa skill de mesmo nome que não seja do Dédalo (ele reconhece as suas pelo `metadata.framework`) e nunca mexe em `docs/agents/` nem em `instructions.md`.

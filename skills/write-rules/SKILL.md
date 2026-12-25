@@ -4,7 +4,7 @@ description: 'Lê o código existente, no repo inteiro ou num módulo, para extr
 compatibility: 'Agnóstica a modelo, agente, linguagem e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git. Funciona sem docs/agents/, usando o idioma do usuário.'
 metadata:
   framework: dedalo
-  version: "0.3.2"
+  version: "0.4.0"
 ---
 
 # write-rules
