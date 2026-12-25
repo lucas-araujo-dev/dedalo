@@ -18,7 +18,7 @@ versionado, editável e lido da mesma forma por qualquer agente ou modelo.
 
 - **Detectar antes de perguntar.** Cada pergunta ao humano custa mais que dez leituras.
   Pergunte só o que não dá para inferir com confiança ou o que é decisão do time.
-- **Uma rodada só.** Junte todas as dúvidas numa mensagem.
+- **Uma rodada só.** Junte todas as dúvidas e faça-as de uma vez.
 - **Sem viés de stack ou de ferramenta.** Descubra o que o projeto *usa*. Não sugira trocar
   nada. Listas de ferramentas conhecidas servem de pista, não de limite.
 - **Portável entre agentes.** Ao ligar uma operação, prefira meios que qualquer pessoa ou
@@ -92,8 +92,7 @@ precisa fazer. Um tracker sem CLI nem API ainda funciona dessa forma.
 
 ## Passo 3: uma rodada de perguntas
 
-Mostre a matriz em forma compacta (detectado + evidência) e, na mesma mensagem, as perguntas
-numeradas:
+Mostre a matriz em forma compacta (detectado + evidência). Depois faça as perguntas:
 
 - dimensões com confiança média ou baixa;
 - decisões que são do time: `merge_policy`, nível de `autonomy` (proponha `standard`),
@@ -105,9 +104,13 @@ numeradas:
 - se pode criar as labels que faltam e testar cada ligação com uma leitura;
 - se pode rodar a validação completa agora para medir a baseline (informe o tempo estimado).
 
-Cada pergunta traz uma **resposta recomendada**, para que "ok" aceite todos os defaults. Se o
-agente não tem ferramenta de perguntas, termine a resposta com a lista numerada e retome
-quando o usuário responder. O que ficar sem resposta recebe o default, com `# TODO confirmar`
+**Se o agente tem uma ferramenta de perguntas interativas, use-a**: não escreva as perguntas como
+texto. Cada pergunta oferece opções, com a **recomendada** primeiro e marcada como tal. Se a
+ferramenta limita quantas perguntas cabem por chamada, faça chamadas seguidas até acabar: isso
+continua sendo uma rodada.
+
+Só sem essa ferramenta, termine a resposta com a lista numerada, cada item com a resposta
+recomendada para que "ok" aceite todos os defaults, e retome quando o usuário responder. O que ficar sem resposta recebe o default, com `# TODO confirmar`
 no arquivo e uma linha em "Pendências" no README.
 
 ## Passo 4: verificar

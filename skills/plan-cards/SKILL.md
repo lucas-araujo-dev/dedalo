@@ -132,6 +132,9 @@ Mostre numa mensagem, antes de criar qualquer coisa:
 6. **Corpo completo de cada card.** Se forem mais de ~6, mostre a tabela e os 2 primeiros
    inteiros e ofereça os demais.
 
+Se o agente tem uma ferramenta de perguntas interativas, faça por ela as perguntas do item 5 e o
+pedido de aprovação, depois de mostrar a prévia.
+
 Peça aprovação explícita. Aceite edições ("junta C3 e C4", "tira o C6") e mostre a prévia
 de novo se a mudança for estrutural.
 

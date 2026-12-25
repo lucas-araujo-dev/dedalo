@@ -79,7 +79,9 @@ Proporção da entrevista:
 
 ## Passo 2: entrevistar
 
-- Uma mensagem por rodada, com perguntas numeradas, as de maior impacto primeiro.
+- Se o agente tem uma ferramenta de perguntas interativas, use-a, em chamadas seguidas se houver
+  limite por chamada. Sem ela, uma mensagem por rodada, com perguntas numeradas.
+- As perguntas de maior impacto vêm primeiro.
 - Quando ajudar, ofereça opções concretas, mas sempre aceite "não sei".
 - "Não sei" vira **Open question**, com o dono provável. Não insista nem chute.
 - Pare quando as lacunas restantes não mudam o escopo da primeira entrega. O resto vai
