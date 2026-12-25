@@ -4,7 +4,7 @@ description: 'Verifica a saúde de um serviço em produção pelos quatro sinais
 compatibility: 'Agnóstica a modelo, agente, stack e provedor de observabilidade. Requer um agente que leia arquivos e execute comandos, docs/agents/ criado pelo setup-project e uma credencial de leitura do provedor. O script auxiliar usa bash e awk; sem eles, siga as regras descritas.'
 metadata:
   framework: dedalo
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # watch-health

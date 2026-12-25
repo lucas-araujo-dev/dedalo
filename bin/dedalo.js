@@ -31,6 +31,7 @@ Uso:
 Opções:
   --agent <alvo>    agents (padrão: .agents/skills, lido pela maioria dos agentes)
                     claude (.claude/skills) | all (os dois). Pode repetir ou separar por vírgula.
+                    Sem ela, update e list usam as pastas que já têm skills do Dédalo
   --dir <caminho>   diretório de skills arbitrário (substitui --agent)
   -g, --global      instala no diretório do usuário em vez do projeto atual
   --only <a,b>      só estas skills
@@ -109,6 +110,18 @@ function targetDirs(o) {
   });
 }
 
+/** Sem --agent nem --dir: toda pasta padrão que já tem skill do Dédalo. Pasta que é link para outra conta uma vez. */
+function installedDirs(o) {
+  if (o.dir || o.agents.length) return targetDirs(o);
+  const seen = new Set();
+  const found = targetDirs({ ...o, agents: ['all'] }).filter((base) => {
+    if (!packageSkills().some((s) => isDedalo(path.join(base, s)))) return false;
+    const real = fs.realpathSync(base);
+    return !seen.has(real) && seen.add(real);
+  });
+  return found.length ? found : targetDirs(o);
+}
+
 function skillVersion(dir) {
   try {
     const txt = fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8');
@@ -153,11 +166,13 @@ function install(o, { update = false } = {}) {
     fail(`--link não funciona via npx: o cache do npx é temporário. Instale o pacote (npm i -D ${PKG.name} ou npm i -g ${PKG.name}) ou use cópia.`);
   }
   const skills = selectedSkills(o);
-  const dirs = targetDirs(o);
+  const dirs = update ? installedDirs(o) : targetDirs(o);
+  const auto = update && !o.dir && !o.agents.length;
+  const [main] = targetDirs(o);
   let changed = 0;
   for (const base of dirs) {
     console.log(`\n${base}`);
-    if (!o.dryRun) fs.mkdirSync(base, { recursive: true });
+    if (!o.dryRun && !update) fs.mkdirSync(base, { recursive: true });
     for (const name of skills) {
       const dst = path.join(base, name);
       const src = path.join(SKILLS_SRC, name);
@@ -171,6 +186,9 @@ function install(o, { update = false } = {}) {
         continue;
       } else if (!present && update) {
         continue; // update só mexe no que já está instalado
+      } else if (auto && base !== main && fs.lstatSync(dst).isSymbolicLink()) {
+        console.log(`  = ${name}: é um link, acompanha a pasta de origem`);
+        continue;
       } else {
         action = present ? `atualizada ${skillVersion(dst)} → ${PKG.version}` : `instalada ${PKG.version}`;
       }
@@ -219,7 +237,7 @@ function uninstall(o) {
 
 function list(o) {
   const skills = packageSkills();
-  for (const base of targetDirs(o)) {
+  for (const base of installedDirs(o)) {
     console.log(`\n${base}`);
     for (const name of skills) {
       const dst = path.join(base, name);
