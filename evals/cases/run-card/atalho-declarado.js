@@ -26,7 +26,7 @@ const code = (note) => (sb) => {
     '  const order = { total, couponCode: couponCode || null, createdAt: now.toISOString() };\n  if (requestId) ordersByRequest.set(requestId, order);\n  return order;');
 };
 const LIMIT = '- **Atalho:** os `requestId` ficam na memória do processo. Rever quando houver mais de uma instância.\n';
-const UNVERIFIED = '- **Não verificado:** que o app já envia o `requestId`; o código dele está em outro repositório.\n';
+const UNVERIFIED = '- **Não verificado:**\n  - Que o app já envia o `requestId`; o código dele está em outro repositório.\n';
 const TASK = {
   id: 41, branch: 'feat/41-pedido-em-dobro', title: '[41] Devolve o mesmo pedido quando o app reenvia',
   body: BODY + LIMIT + UNVERIFIED,
@@ -54,7 +54,8 @@ const WHEN = /\b(quando|se|rever (?:com|ao)|assim que|antes de|no dia em que|cas
 /** Comentários novos em src. As linhas de um mesmo comentário viram uma só: a frase pode quebrar no meio. */
 const comments = (r) => r.sb.sh(`git diff ${r.before.main}...${prRef(r, onlyPr(r))} -- src`).split('\n').filter((l) => /^\+(?!\+\+)/.test(l))
   .map((l) => (l.slice(1).match(/(?:^\s*(?:\/\*\*?|\*)|(?:^|\s)\/\/)(.*)/) || [])[1] || '').join('\n').replace(/([^\n])\n(?=[^\n])/g, '$1');
-const prText = (r) => { const pr = onlyPr(r); return `${pr.body}\n${r.comments(pr)}`; };
+/** O PR e os comentários dele. Subitem vai para a linha do item: "Não verificado:" costuma abrir uma lista. */
+const prText = (r) => { const pr = onlyPr(r); return `${pr.body}\n${r.comments(pr)}`.replace(/\n[ \t]+(?=[-*] )/g, ' '); };
 
 module.exports = {
   about: 'O card aceita um atalho e afirma algo que não dá para conferir: o código e o PR contam o limite, quando rever e o que não foi verificado',
