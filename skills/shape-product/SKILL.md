@@ -4,7 +4,7 @@ description: 'Transforma uma ideia bruta num documento de produto (PRD / one-pag
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos. O tracker é opcional (via docs/agents/tracker.md).'
 metadata:
   framework: dedalo
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # shape-product
@@ -79,7 +79,9 @@ Proporção da entrevista:
 
 ## Passo 2: entrevistar
 
-- Uma mensagem por rodada, com perguntas numeradas, as de maior impacto primeiro.
+- Se o agente tem uma ferramenta de perguntas interativas, use-a, em chamadas seguidas se houver
+  limite por chamada. Sem ela, uma mensagem por rodada, com perguntas numeradas.
+- As perguntas de maior impacto vêm primeiro.
 - Quando ajudar, ofereça opções concretas, mas sempre aceite "não sei".
 - "Não sei" vira **Open question**, com o dono provável. Não insista nem chute.
 - Pare quando as lacunas restantes não mudam o escopo da primeira entrega. O resto vai

@@ -4,7 +4,7 @@ description: 'Quebra um escopo (PRD em docs/product, épico, RFC ou pedido descr
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project (ou tracker local).'
 metadata:
   framework: dedalo
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # plan-cards
@@ -131,6 +131,9 @@ Mostre numa mensagem, antes de criar qualquer coisa:
 5. **Perguntas** (decisões técnicas, conflitos).
 6. **Corpo completo de cada card.** Se forem mais de ~6, mostre a tabela e os 2 primeiros
    inteiros e ofereça os demais.
+
+Se o agente tem uma ferramenta de perguntas interativas, faça por ela as perguntas do item 5 e o
+pedido de aprovação, depois de mostrar a prévia.
 
 Peça aprovação explícita. Aceite edições ("junta C3 e C4", "tira o C6") e mostre a prévia
 de novo se a mudança for estrutural.

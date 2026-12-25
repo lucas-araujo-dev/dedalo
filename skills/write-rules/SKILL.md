@@ -4,7 +4,7 @@ description: 'Lê o código existente, no repo inteiro ou num módulo, para extr
 compatibility: 'Agnóstica a modelo, agente, linguagem e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git. Funciona sem docs/agents/, usando o idioma do usuário.'
 metadata:
   framework: dedalo
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # write-rules
@@ -138,6 +138,9 @@ Regras passam a valer para todos os agentes, por isso o time aprova antes. Mostr
    pergunta: criar um no módulo, apontando para o `instructions.md`? Assim o agente carrega
    as regras sozinho ao trabalhar no diretório. Os agentes que não leem esses arquivos
    continuam achando as regras pela resolução descrita no bloco `dedalo` do `AGENTS.md`.
+
+Se o agente tem uma ferramenta de perguntas interativas, faça as perguntas dos itens 3 e 5 por ela,
+e a aprovação também, em vez de escrevê-las como texto.
 
 Aceite cortes e edições. Só então grave.
 
