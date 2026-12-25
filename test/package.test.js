@@ -44,7 +44,29 @@ test('instala as 8 skills, com os contratos e os scripts executáveis', (t) => {
   const r = repo(t);
   assert.strictEqual(node([path.join(ROOT, 'bin/dedalo.js'), 'install'], r.dir).status, 0);
   assert.strictEqual(r.sh('ls .agents/skills | wc -l').trim(), '8');
+  assert.strictEqual(r.sh('ls .claude/skills | wc -l').trim(), '8');
   r.sh('test -f .agents/skills/setup-project/templates/contracts/autonomy.md && test -x .agents/skills/run-card/scripts/checkpoint.sh && test -x .agents/skills/watch-health/scripts/evaluate.sh');
+});
+test('install sem --agent copia para os alvos detectados', (t) => {
+  const r = repo(t); const cli = path.join(ROOT, 'bin/dedalo.js');
+  node([cli, 'install'], r.dir);
+  r.sh('test ! -L .claude/skills/run-card && test -f .claude/skills/run-card/SKILL.md && test -f .agents/skills/run-card/SKILL.md');
+  node([cli, 'uninstall', '--yes'], r.dir);
+  assert.strictEqual(r.sh('ls .agents/skills .claude/skills | grep -c run-card || true').trim(), '0');
+  r.sh('rm -rf .claude .agents && mkdir .cursor');
+  node([cli, 'install'], r.dir);
+  r.sh('test ! -e .claude && test -f .agents/skills/run-card/SKILL.md');
+  r.sh('touch CLAUDE.md');
+  node([cli, 'install'], r.dir);
+  r.sh('test -f .claude/skills/run-card/SKILL.md');
+});
+test('--agent aceita codex e cursor, e --scope escolhe projeto ou usuário', (t) => {
+  const r = repo(t); const cli = path.join(ROOT, 'bin/dedalo.js');
+  node([cli, 'install', '--agent', 'codex,cursor'], r.dir);
+  r.sh('test -d .agents/skills/run-card && test ! -e .claude && test ! -e .cursor');
+  const out = spawnSync(process.execPath, [cli, 'install', '--scope', 'global', '--all', '--dry-run'], { cwd: r.dir, encoding: 'utf8', env: { ...process.env, HOME: r.dir + '/home' } }).stdout;
+  assert.match(out, /home\/\.claude\/skills/); assert.match(out, /home\/\.agents\/skills/);
+  assert.strictEqual(node([cli, 'install', '--scope', 'nada'], r.dir).status, 1);
 });
 test('update avisa quando o pacote tem skill ainda não instalada', (t) => {
   const r = repo(t); const cli = path.join(ROOT, 'bin/dedalo.js');
@@ -76,7 +98,7 @@ test('update não cria pasta nova', (t) => {
 });
 test('update preserva o link que aponta para a pasta já atualizada', (t) => {
   const r = repo(t); const cli = path.join(ROOT, 'bin/dedalo.js');
-  node([cli, 'install'], r.dir);
+  node([cli, 'install', '--agent', 'agents'], r.dir);
   r.sh('mkdir -p .claude/skills && ln -s ../../.agents/skills/run-card .claude/skills/run-card');
   assert.strictEqual(node([cli, 'update'], r.dir).status, 0);
   r.sh('test -L .claude/skills/run-card && test -f .claude/skills/run-card/SKILL.md && test ! -e .claude/skills/watch-pr');

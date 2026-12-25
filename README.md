@@ -11,15 +11,93 @@ São 8 skills ligadas por um contrato versionado no próprio repositório (`docs
 
 As skills não dependem de modelo, agente, linguagem nem ferramenta. Seguem o formato aberto Agent Skills (`SKILL.md` + recursos), e tudo que é específico do projeto fica em `docs/agents/`, lido em tempo de execução.
 
-## Início rápido
+## Instalação rápida
 
-Requisitos: um agente que leia e escreva arquivos e execute comandos, num repositório **git**. O instalador precisa de Node ≥ 18.
+Abra o seu agente na raiz do repositório **git** do projeto e peça:
 
-```bash
-npx dedalo-cli install
+```text
+instala o Dédalo neste repo: https://github.com/lucas-araujo-dev/dedalo
 ```
 
-Depois, peça ao seu agente:
+> **Agente, para instalar:** na raiz do repositório git do usuário, rode `npx -y dedalo-cli@latest install --agent <você>`, com `claude`, `codex` ou `cursor` no lugar de `<você>`. Para outro agente, use `agents`. Sem Node, clone este repositório numa pasta temporária e rode `./install.sh .claude/skills` (Claude Code) ou `./install.sh .agents/skills` (demais), a partir da raiz do projeto. Confirme que o `SKILL.md` das 8 skills existe no destino e avise o usuário que talvez precise abrir uma sessão nova.
+
+## Instalação por agente
+
+O CLI precisa de Node ≥ 18 e copia as skills para dentro do projeto: faça commit delas e o time inteiro passa a usar.
+
+### Claude Code
+
+```bash
+npx dedalo-cli install --agent claude        # .claude/skills/
+```
+
+Ou como plugin, de dentro da sessão (2.1.275 ou mais novo), sem copiar arquivos para o projeto:
+
+```text
+/plugin install dedalo --marketplace lucas-araujo-dev/dedalo
+```
+
+Use só um dos dois: com os dois, cada skill aparece em dobro. Se as skills não aparecerem, rode `/reload-skills`.
+
+### Codex
+
+```bash
+npx dedalo-cli install --agent codex         # .agents/skills/
+```
+
+### Cursor
+
+```bash
+npx dedalo-cli install --agent cursor        # .agents/skills/
+```
+
+O Cursor também lê `.claude/skills/`. Num repositório usado com Cursor e Claude Code, as skills podem aparecer em dobro no Cursor.
+
+### Outros agentes
+
+```bash
+npx dedalo-cli install --agent agents        # .agents/skills/
+```
+
+Sem suporte nativo a skills, instale em qualquer pasta do repositório (`--dir <caminho>`). O bloco no `AGENTS.md` diz ao agente onde ler cada `SKILL.md`.
+
+### Sem o CLI do Dédalo
+
+Pela CLI [`skills`](https://www.npmjs.com/package/skills), direto do GitHub:
+
+```bash
+npx skills add lucas-araujo-dev/dedalo --agent claude-code   # ou codex, cursor
+```
+
+Para as skills atualizarem junto com o pacote, instale como dependência do projeto. A CLI `skills` exige Node ≥ 22.20.
+
+```bash
+npm i -D dedalo-cli skills
+npx skills sync -y          # repita após atualizar, ou use "prepare": "skills sync -y" no package.json
+```
+
+### Opções, atualização e remoção
+
+Sem `--agent`, o `install` grava em `.agents/skills/` e `.claude/skills/`. A exceção é o projeto que tem `.cursor/` e não tem `.claude/` nem `CLAUDE.md`, onde grava só em `.agents/skills/`. Num terminal, ele mostra os destinos e pede confirmação.
+
+| Comando | O que faz |
+| :--- | :--- |
+| `npx dedalo-cli install [--agent <alvo>\|--all] [--scope project\|global] [--dir <p>] [--only a,b] [--link] [--dry-run] [--yes]` | Instala. Não sobrescreve nada que já exista |
+| `npx dedalo-cli update` | Atualiza as skills do Dédalo já instaladas e avisa se o pacote tem alguma nova |
+| `npx dedalo-cli list` | Mostra o que está instalado e se está desatualizado |
+| `npx dedalo-cli uninstall --yes` | Remove só as skills do Dédalo (sem `--yes`, mostra o plano) |
+
+`--scope global` instala só para você, em `~/.agents/skills/` e `~/.claude/skills/`. `--link` troca a cópia por symlink e exige o pacote instalado (`npm i -g dedalo-cli`).
+
+O instalador nunca toca numa skill de mesmo nome que não seja do Dédalo (ele reconhece as suas pelo `metadata.framework`) e nunca mexe em `docs/agents/` nem em `instructions.md`.
+
+**Vindo da 0.3:** rode `npx dedalo-cli@latest update` e peça ao agente *"atualiza a configuração do Dédalo"*. Ele copia o contrato novo, `contracts/change.md`, e preserva o que o time ajustou. Até lá, as skills leem esse contrato na própria instalação.
+
+**Vindo da 0.2.0:** rode `update` e depois `install`, que inclui o `watch-health`. Em seguida, peça ao agente *"atualiza a configuração do Dédalo"*: ele separa o `workflow.md` antigo em `contracts/` e preserva o que o time ajustou. Até lá, as skills continuam lendo o arquivo antigo.
+
+## Primeiros passos
+
+Peça ao seu agente:
 
 ```text
 configura o Dédalo neste repo
@@ -136,55 +214,6 @@ A cada passo, o `run-card` grava um checkpoint em `.agents/state/`: passo em and
 - **Merge humano por padrão** (`merge_policy: human`).
 - **Produção só com leitura.** O `watch-health` consulta e recomenda; rollback e afins são de uma pessoa. Sem dado, o veredicto é `UNKNOWN`, nunca `OK`.
 
-## Instalação
-
-### Com npm (recomendado)
-
-```bash
-npx dedalo-cli install                 # .agents/skills/ do projeto atual
-npx dedalo-cli install --agent all     # também em .claude/skills/ (Claude Code)
-npx dedalo-cli install -g              # só para você (~/.agents/skills/)
-```
-
-Com o pacote instalado (`npm i -D dedalo-cli` ou `npm i -g dedalo-cli`), o comando fica curto: `dedalo install`, `dedalo update`, `dedalo list`.
-
-`.agents/skills/` é o diretório lido por Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Amp, Goose, Windsurf, Zed e dezenas de outros agentes. O Claude Code lê `.claude/skills/`.
-
-| Comando | O que faz |
-| :--- | :--- |
-| `npx dedalo-cli install [--agent agents\|claude\|all] [-g] [--dir <p>] [--only a,b] [--link] [--dry-run]` | Instala. Não sobrescreve nada que já exista |
-| `npx dedalo-cli update` | Atualiza as skills do Dédalo já instaladas, em `.agents/skills/` e `.claude/skills/`, e avisa se o pacote tem alguma nova |
-| `npx dedalo-cli list` | Mostra o que está instalado e se está desatualizado |
-| `npx dedalo-cli uninstall --yes` | Remove só as skills do Dédalo (sem `--yes`, mostra o plano) |
-
-**Vindo da 0.3:** rode `npx dedalo-cli@latest update` e peça ao agente *"atualiza a configuração do Dédalo"*. Ele copia o contrato novo, `contracts/change.md`, e preserva o que o time ajustou. Até lá, as skills leem esse contrato na própria instalação.
-
-**Vindo da 0.2.0:** rode `update` e depois `install`, que inclui o `watch-health`. Em seguida, peça ao agente *"atualiza a configuração do Dédalo"*: ele separa o `workflow.md` antigo em `contracts/` e preserva o que o time ajustou. Até lá, as skills continuam lendo o arquivo antigo.
-
-O instalador nunca toca numa skill de mesmo nome que não seja do Dédalo (ele reconhece as suas pelo `metadata.framework`) e nunca mexe em `docs/agents/` nem em `instructions.md`.
-
-### Como dependência do projeto
-
-Pelo ecossistema aberto de Agent Skills ([`skills`](https://www.npmjs.com/package/skills)), que descobre skills dentro de pacotes npm, as skills atualizam junto com o pacote:
-
-```bash
-npm i -D dedalo-cli skills
-npx skills sync -y          # liga as skills em .agents/skills/ e nos agentes detectados
-```
-
-Para sincronizar a cada `npm install`, adicione ao `package.json` do projeto `"scripts": { "prepare": "skills sync -y" }`. A CLI `skills` exige Node ≥ 22.20.
-
-### Sem npm
-
-```bash
-npx skills add lucas-araujo-dev/dedalo   # direto do GitHub
-./install.sh <destino>                   # cópia simples com bash
-```
-
-Agentes sem suporte nativo a skills: instale em qualquer pasta do repo. O bloco no `AGENTS.md` diz ao agente onde ler cada `SKILL.md`.
-
-A pasta `.claude-plugin/` é só um adaptador para o sistema de plugins do Claude Code (`claude plugin marketplace add <caminho>`). Nenhum outro agente precisa dela.
-
 ## Cobertura do workflow de engenharia
 
 | Estágio | Coberto por | Observação |
@@ -224,32 +253,6 @@ install.sh         alternativa sem Node
 ```
 
 `docs/`, `evals/` e `test/` ficam fora do pacote npm.
-
-## Para mantenedores
-
-Publicar uma nova versão:
-
-```bash
-npm test                    # validação, contratos, scripts e checagens dos evals (sem modelo)
-npm run evals               # comportamento com um agente de verdade (tem custo)
-npm version minor --no-git-tag-version   # sobe a versão e sincroniza metadata.version de todas as skills
-# commit, PR e merge; depois, na main atualizada:
-git tag v0.4.0 && git push origin v0.4.0  # o workflow Publish roda o npm test e publica no npm
-```
-
-A publicação usa o [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) do npm, sem token nem login. Ele é configurado uma vez, em npmjs.com → `dedalo-cli` → Settings → Trusted publishing: usuário `lucas-araujo-dev`, repositório `dedalo`, workflow `publish.yml`, com `npm publish` permitido. A configuração nova expira se a primeira publicação não sair em 2 dias.
-
-O CI roda o `npm test` em cada PR e na `main`, no Linux. No macOS, roda toda segunda e sob demanda (`gh workflow run macos.yml`). Os evals com modelo têm custo e continuam manuais.
-
-Mudou o texto de uma skill ou de um contrato? Compare com a `main` nos evals dela antes de publicar (`npm run evals -- <skill> --compare origin/main --runs 5`): [`evals/README.md`](evals/README.md).
-
-Regenerar os GIFs depois de mudar uma skill: edite a cena em `docs/assets/anim/scenes.js` e rode o renderizador. Ele precisa do Google Chrome (ou `CHROME_PATH`) e do ffmpeg.
-
-```bash
-npm i --no-save playwright-core
-node docs/assets/anim/render.cjs              # todas as cenas
-node docs/assets/anim/render.cjs run-card     # só uma
-```
 
 ## Licença
 

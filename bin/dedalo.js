@@ -12,12 +12,13 @@ const PKG = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf
 const CMD = `npx ${PKG.name}`; // como rodar sem instalar (pacote com escopo)
 const MARKER = /^\s*framework:\s*['"]?dedalo['"]?\s*$/m;
 
-// Diretórios de skills por alvo. "agents" é o padrão aberto lido pela maioria dos agentes
-// (Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Amp, Goose, Windsurf, Zed e outros).
+// Diretórios de skills por alvo. "agents" é o padrão aberto, lido por Codex, Cursor e a maioria dos agentes.
 const TARGETS = {
   agents: { project: '.agents/skills', global: path.join(os.homedir(), '.agents', 'skills') },
   claude: { project: '.claude/skills', global: path.join(os.homedir(), '.claude', 'skills') },
 };
+// Codex e Cursor leem a pasta do padrão aberto. Uma cópia própria para cada um duplicaria as skills.
+const ALIASES = { codex: 'agents', cursor: 'agents' };
 
 const HELP = `Dédalo ${PKG.version}: Agent Skills para o ciclo de desenvolvimento
 
@@ -29,21 +30,24 @@ Uso:
   ${CMD} skills               lista as skills do pacote
 
 Opções:
-  --agent <alvo>    agents (padrão: .agents/skills, lido pela maioria dos agentes)
-                    claude (.claude/skills) | all (os dois). Pode repetir ou separar por vírgula.
-                    Sem ela, update e list usam as pastas que já têm skills do Dédalo
+  --agent <alvo>    claude (.claude/skills) | codex | cursor | agents (.agents/skills)
+                    | all. Pode repetir ou separar por vírgula. Sem ela, install detecta
+                    os alvos; update, list e uninstall usam as pastas que já têm o Dédalo
+  --all             o mesmo que --agent all
+  --scope <onde>    project (padrão: pasta atual) | global (diretório do usuário)
   --dir <caminho>   diretório de skills arbitrário (substitui --agent)
-  -g, --global      instala no diretório do usuário em vez do projeto atual
+  -g, --global      o mesmo que --scope global
   --only <a,b>      só estas skills
   --link            symlink para o pacote em vez de cópia (exige pacote instalado, não npx)
   --force           com install, substitui skills do Dédalo já existentes
   --dry-run         mostra o plano sem alterar nada
-  --yes             confirma a remoção (uninstall)
+  --yes             não pergunta (install) e confirma a remoção (uninstall)
   -h, --help | -v, --version
 
 Exemplos:
-  ${CMD} install                       # projeto atual, todos os agentes do padrão aberto
-  ${CMD} install --agent all           # + Claude Code
+  ${CMD} install                       # detecta os alvos no projeto atual
+  ${CMD} install --agent claude        # só Claude Code
+  ${CMD} install --agent codex,cursor  # .agents/skills
   ${CMD} install -g --agent claude     # só para você, no Claude Code
   ${CMD} install --dir ./tools/skills  # pasta própria (registre como skills_dir)
 
@@ -63,6 +67,13 @@ function parseArgs(argv) {
       case '--agent': case '-a': o.agents.push(...val().split(',')); break;
       case '--dir': o.dir = val(); break;
       case '--global': case '-g': o.global = true; break;
+      case '--scope': {
+        const scope = val();
+        if (!['project', 'global'].includes(scope)) fail(`escopo desconhecido: ${scope}. Use: project, global`);
+        o.global = scope === 'global';
+        break;
+      }
+      case '--all': o.agents.push('all'); break;
       case '--only': o.only = val().split(',').map((s) => s.trim()).filter(Boolean); break;
       case '--link': o.link = true; break;
       case '--force': o.force = true; break;
@@ -101,12 +112,35 @@ function selectedSkills(o) {
 
 function targetDirs(o) {
   if (o.dir) return [path.resolve(o.dir)];
-  const names = o.agents.length ? o.agents : ['agents'];
-  const expanded = [...new Set(names.flatMap((n) => (n === 'all' ? Object.keys(TARGETS) : [n])))];
+  const names = o.agents.length ? o.agents : detectTargets(o);
+  const expanded = [...new Set(names.flatMap((n) => (n === 'all' ? Object.keys(TARGETS) : [ALIASES[n] || n])))];
   return expanded.map((n) => {
     const t = TARGETS[n];
-    if (!t) fail(`alvo desconhecido: ${n}. Use: ${Object.keys(TARGETS).join(', ')}, all, ou --dir <caminho>`);
+    if (!t) fail(`alvo desconhecido: ${n}. Use: ${[...Object.keys(TARGETS), ...Object.keys(ALIASES)].join(', ')}, all, ou --dir <caminho>`);
     return o.global ? t.global : path.resolve(process.cwd(), t.project);
+  });
+}
+
+/**
+ * .agents/skills sempre entra. O Claude Code só lê .claude/skills, então ele só fica de fora
+ * quando há sinal de Cursor e nenhum de Claude: ficar de fora por engano esconde as skills.
+ */
+function detectTargets(o) {
+  const root = o.global ? os.homedir() : process.cwd();
+  const has = (p) => exists(path.join(root, p));
+  const claude = has('.claude') || has('CLAUDE.md') || !has('.cursor');
+  return claude ? ['agents', 'claude'] : ['agents'];
+}
+
+/** Só pergunta a quem está num terminal. Agente e CI seguem com os alvos detectados. */
+function confirmTargets(o) {
+  if (o.dir || o.agents.length || o.yes || o.dryRun || !process.stdin.isTTY || !process.stdout.isTTY) return Promise.resolve(true);
+  const rl = require('readline').createInterface({ input: process.stdin, output: process.stdout });
+  return new Promise((resolve) => {
+    rl.question(`Instalar em:\n${targetDirs(o).map((d) => `  - ${d}`).join('\n')}\nContinuar? [S/n] `, (a) => {
+      rl.close();
+      resolve(!/^n/i.test(a.trim()));
+    });
   });
 }
 
@@ -213,13 +247,14 @@ function install(o, { update = false } = {}) {
     console.log(`
 Próximos passos:
   1. No seu agente, peça: "configura o Dédalo neste repo" (skill setup-project).
-  2. ${o.global ? 'Instalação global: cada pessoa do time instala a sua.' : `Versione ${rel} e use como skills_dir no setup.`}`);
+  2. ${o.global ? 'Instalação global: cada pessoa do time instala a sua.' : `Versione ${rel}; o skills_dir do setup é ${path.relative(process.cwd(), main)}.`}
+  3. Skills não apareceram? Abra uma sessão nova do agente (no Claude Code, /reload-skills também serve).`);
   }
 }
 
 function uninstall(o) {
   const skills = selectedSkills(o);
-  const dirs = targetDirs(o);
+  const dirs = installedDirs(o);
   const plan = [];
   for (const base of dirs) {
     for (const name of skills) {
@@ -256,7 +291,9 @@ const o = parseArgs(process.argv.slice(2));
 switch (o.cmd) {
   case null: case 'help': console.log(HELP); break;
   case 'version': console.log(PKG.version); break;
-  case 'install': case 'add': install(o); break;
+  case 'install': case 'add':
+    confirmTargets(o).then((ok) => (ok ? install(o) : console.log('Nada instalado. Escolha os alvos com --agent.')));
+    break;
   case 'update': install(o, { update: true }); break;
   case 'uninstall': case 'remove': uninstall(o); break;
   case 'list': case 'ls': list(o); break;
