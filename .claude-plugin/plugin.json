@@ -1,6 +1,6 @@
 {
   "name": "dedalo",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Agent Skills para o ciclo de desenvolvimento: setup, regras, produto, cards, execução test-first, ataque local, ciclo de review até o merge e saúde em produção.",
   "keywords": [
     "sdlc",

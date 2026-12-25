@@ -4,7 +4,7 @@ description: 'Transforma uma ideia bruta num documento de produto (PRD / one-pag
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos. O tracker é opcional (via docs/agents/tracker.md).'
 metadata:
   framework: dedalo
-  version: "0.4.1"
+  version: "0.5.0"
 ---
 
 # shape-product
