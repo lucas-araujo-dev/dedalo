@@ -153,11 +153,11 @@ Com o pacote instalado (`npm i -D dedalo-cli` ou `npm i -g dedalo-cli`), o coman
 | Comando | O que faz |
 | :--- | :--- |
 | `npx dedalo-cli install [--agent agents\|claude\|all] [-g] [--dir <p>] [--only a,b] [--link] [--dry-run]` | Instala. Não sobrescreve nada que já exista |
-| `npx dedalo-cli update` | Atualiza só as skills do Dédalo já instaladas e avisa se o pacote tem alguma nova |
+| `npx dedalo-cli update` | Atualiza as skills do Dédalo já instaladas, em `.agents/skills/` e `.claude/skills/`, e avisa se o pacote tem alguma nova |
 | `npx dedalo-cli list` | Mostra o que está instalado e se está desatualizado |
 | `npx dedalo-cli uninstall --yes` | Remove só as skills do Dédalo (sem `--yes`, mostra o plano) |
 
-**Vindo da 0.3:** rode `update` e peça ao agente *"atualiza a configuração do Dédalo"*. Ele copia o contrato novo, `contracts/change.md`, e preserva o que o time ajustou. Até lá, as skills leem esse contrato na própria instalação.
+**Vindo da 0.3:** rode `npx dedalo-cli@latest update` e peça ao agente *"atualiza a configuração do Dédalo"*. Ele copia o contrato novo, `contracts/change.md`, e preserva o que o time ajustou. Até lá, as skills leem esse contrato na própria instalação.
 
 **Vindo da 0.2.0:** rode `update` e depois `install`, que inclui o `watch-health`. Em seguida, peça ao agente *"atualiza a configuração do Dédalo"*: ele separa o `workflow.md` antigo em `contracts/` e preserva o que o time ajustou. Até lá, as skills continuam lendo o arquivo antigo.
 

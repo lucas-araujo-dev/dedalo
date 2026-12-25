@@ -54,6 +54,40 @@ test('update avisa quando o pacote tem skill ainda não instalada', (t) => {
   node([cli, 'install'], r.dir);
   assert.doesNotMatch(node([cli, 'update'], r.dir).stdout, /ainda não instalada/);
 });
+test('update e list sem --agent cobrem toda pasta do projeto que já tem skill do Dédalo', (t) => {
+  const r = repo(t); const cli = path.join(ROOT, 'bin/dedalo.js');
+  const age = (d) => { const f = `${d}/run-card/SKILL.md`; r.write(f, r.read(f).replace(/^( +version: ).*$/m, '$1"0.1.0"')); };
+  const old = (d) => /^ +version: "0\.1\.0"$/m.test(r.read(`${d}/run-card/SKILL.md`));
+  node([cli, 'install', '--agent', 'all'], r.dir);
+  age('.agents/skills'); age('.claude/skills');
+  assert.strictEqual(node([cli, 'list'], r.dir).stdout.match(/run-card: 0\.1\.0/g).length, 2);
+  node([cli, 'update', '--agent', 'agents'], r.dir);
+  assert.deepStrictEqual([old('.agents/skills'), old('.claude/skills')], [false, true], 'com --agent, só o alvo pedido');
+  node([cli, 'update'], r.dir);
+  assert.ok(!old('.claude/skills'), '.claude/skills ficou na versão antiga');
+});
+test('update não cria pasta nova', (t) => {
+  const r = repo(t); const cli = path.join(ROOT, 'bin/dedalo.js');
+  assert.match(node([cli, 'update'], r.dir).stdout, /Nada para atualizar/);
+  assert.strictEqual(r.sh('ls -A'), '.git\n.gitignore');
+  node([cli, 'install', '--agent', 'claude'], r.dir);
+  assert.match(node([cli, 'update'], r.dir).stdout, /run-card: atualizada/);
+  assert.strictEqual(r.sh('ls -A'), '.claude\n.git\n.gitignore');
+});
+test('update preserva o link que aponta para a pasta já atualizada', (t) => {
+  const r = repo(t); const cli = path.join(ROOT, 'bin/dedalo.js');
+  node([cli, 'install'], r.dir);
+  r.sh('mkdir -p .claude/skills && ln -s ../../.agents/skills/run-card .claude/skills/run-card');
+  assert.strictEqual(node([cli, 'update'], r.dir).status, 0);
+  r.sh('test -L .claude/skills/run-card && test -f .claude/skills/run-card/SKILL.md && test ! -e .claude/skills/watch-pr');
+  r.sh('rm -rf .claude/skills && ln -s ../.agents/skills .claude/skills');
+  assert.strictEqual(node([cli, 'update'], r.dir).stdout.match(/run-card: atualizada/g).length, 1);
+  r.sh('test -L .claude/skills && test -f .claude/skills/run-card/SKILL.md');
+  r.sh('rm -rf .claude .agents');
+  node([cli, 'install', '--agent', 'claude', '--link'], r.dir);
+  node([cli, 'update'], r.dir);
+  r.sh('test -L .claude/skills/run-card');
+});
 
 test('diff-budget separa produção, testes e regressão adversarial', (t) => {
   const r = repo(t);
