@@ -4,7 +4,7 @@ description: 'Quebra um escopo (PRD em docs/product, épico, RFC ou pedido descr
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project (ou tracker local).'
 metadata:
   framework: dedalo
-  version: "0.3.2"
+  version: "0.4.0"
 ---
 
 # plan-cards

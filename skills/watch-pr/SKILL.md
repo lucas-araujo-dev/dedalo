@@ -4,7 +4,7 @@ description: 'Acompanha um PR (ou merge request) até o merge, em qualquer host.
 compatibility: 'Agnóstica a modelo, agente, stack e ferramentas. Requer um agente que leia/escreva arquivos e execute comandos num repositório git, e docs/agents/ criado pelo setup-project. Inclui um adaptador opcional (bash + gh) para GitHub; outros hosts usam as ligações de docs/agents/repo.md.'
 metadata:
   framework: dedalo
-  version: "0.3.2"
+  version: "0.4.0"
 ---
 
 # watch-pr
